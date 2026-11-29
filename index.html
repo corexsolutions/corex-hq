@@ -93,6 +93,7 @@ button.go:disabled{opacity:.5}
 .log .t{flex:1}.log .when{color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (max-width:640px){.hs .card i{display:none}.hs .card{padding:2px 7px}.hs .card b{font-size:12px}}
 #cvh{background:#1f9d63!important;color:#fff!important;padding:14px 22px!important;font-size:17px!important;touch-action:none;user-select:none}#cvh.on{background:#d6364a!important}
+.acts{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 12px}.acts button{font:inherit;font-size:13px;border:1px solid var(--line);background:#faf8f5;border-radius:999px;padding:5px 11px;cursor:pointer;color:var(--ink)}.acts button:hover{border-color:var(--oak);background:#fff}.acts .c1{background:#1f9d55;border-color:#1f9d55;color:#fff}.person .acts{padding:8px 0 0}
 </style></head><body>
 <div class="wrap">
 <header class="top">
@@ -173,11 +174,17 @@ function deriveLive(){live={};const now=Date.now();
 function doors(){$("#doors").innerHTML=DEPTS.map(d=>{const ppl=STAFF.filter(p=>p.dept===d.id);const w=ppl.filter(p=>stOf(p.id)==="waiting").length;
  const counts=["working","waiting","done","idle"].map(s=>[s,ppl.filter(p=>stOf(p.id)===s).length]).filter(x=>x[1]);
  const label=d.id==="owner"?"مكتبك":d.id==="lobby"?"ندى — الاستقبال":d.id==="lounge"?"قهوة · بلياردو · بينج بونج · بلايستيشن":(ppl.length===1?"مكتب "+ppl[0].name:ppl.length+" موظفين");
- return `<button class="door" data-d="${d.id}"><div class="ph" style="background-image:url('${IMG(d.id)}')"><video muted loop playsinline data-v="${d.id}"></video>${LOGO[d.id]?(g=>`<img class="dlogo ${g.cls}" src="${g.src}" alt="" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;opacity:${g.o}${LOGO[d.id].k?`;transform:skewY(${LOGO[d.id].k}deg)`:""}">`)(LG(LOGO[d.id])):""}<span class="live">حي</span>${w?`<span class="alert">${w} مستنياك</span>`:""}<div class="plate"><b>${d.name}</b><span>${label}</span></div></div>
- <div class="meta">${ppl.length?counts.map(([s,n])=>`<span class="p"><span class="dot" style="background:${STC[s]}"></span>${n} ${ST[s]}</span>`).join(" · "):`<span class="p">${d.id==="owner"?"مكتب أحمد — المدير التنفيذي":d.id==="lounge"?"اللي خلّص شغله بيرتاح هنا":"أهلاً بيك في كورإكس"}</span>`}</div></button>`}).join("");
- document.querySelectorAll(".door").forEach(b=>b.onclick=()=>openRoom(b.dataset.d));document.querySelectorAll(".door video").forEach(v=>{const k=v.dataset.v;if(VC[k]){v.src=VC[k];v.classList.add("on");v.play().catch(()=>{})}})}
+ return `<div class="door" role="button" tabindex="0" data-d="${d.id}"><div class="ph" style="background-image:url('${IMG(d.id)}')"><video muted loop playsinline data-v="${d.id}"></video>${LOGO[d.id]?(g=>`<img class="dlogo ${g.cls}" src="${g.src}" alt="" style="left:${g.x}%;top:${g.y}%;width:${g.w}%;opacity:${g.o}${LOGO[d.id].k?`;transform:skewY(${LOGO[d.id].k}deg)`:""}">`)(LG(LOGO[d.id])):""}<span class="live">حي</span>${w?`<span class="alert">${w} مستنياك</span>`:""}<div class="plate"><b>${d.name}</b><span>${label}</span></div></div>
+ <div class="meta">${ppl.length?counts.map(([s,n])=>`<span class="p"><span class="dot" style="background:${STC[s]}"></span>${n} ${ST[s]}</span>`).join(" · "):`<span class="p">${d.id==="owner"?"مكتب أحمد — المدير التنفيذي":d.id==="lounge"?"اللي خلّص شغله بيرتاح هنا":"أهلاً بيك في كورإكس"}</span>`}</div>${(()=>{const t=LEADOF(d.id);return t?ACTS(t,true):""})()}</div>`}).join("");
+ document.querySelectorAll(".door").forEach(b=>b.onclick=e=>{if(e.target.closest("[data-act]"))return;openRoom(b.dataset.d)});bindActs();document.querySelectorAll(".door video").forEach(v=>{const k=v.dataset.v;if(VC[k]){v.src=VC[k];v.classList.add("on");v.play().catch(()=>{})}})}
 const VC={};function probe(k,v){VC[k]=false;fetch(VID(k)).then(r=>r.blob()).then(b=>{if(!/^video/.test(b.type))return;VC[k]=URL.createObjectURL(b);document.querySelectorAll(`.door video[data-v="${k}"]`).forEach(x=>{x.src=VC[k];x.classList.add("on");x.play().catch(()=>{})});if(cur===k)playV($("#rvid"),VC[k])}).catch(()=>{})}
 
+const LEADOF=d=>{if(d==="mgmt")return STAFF.find(p=>p.id==="shahd");return STAFF.find(p=>p.dept===d&&p.lead)||STAFF.find(p=>p.dept===d)};
+const ACTS=(p,door)=>`<div class="acts">${door?`<span class="hint" style="align-self:center">${esc(p.name)}:</span>`:""}<button type="button" class="c1" data-act="call" data-id="${p.id}">📞 كلّم${FEM.has(p.id)?"ها":"ه"}</button><button type="button" data-act="voice" data-id="${p.id}">🎙️ فويس</button><button type="button" data-act="text" data-id="${p.id}">✍️ مهمة</button></div>`;
+function actGo(act,id){if(act==="call"){const p=STAFF.find(x=>x.id===id);if(p&&cur!==p.dept)openRoom(p.dept);callP(id);return}
+ $("#to").value=id;$("#compose").scrollIntoView({behavior:"smooth",block:"center"});
+ if(act==="voice"){setTimeout(()=>{if(!recOn)startMic()},450)}else setTimeout(()=>$("#tt").focus(),450)}
+function bindActs(){document.querySelectorAll("[data-act]").forEach(b=>{if(b._b)return;b._b=1;b.onclick=e=>{e.stopPropagation();e.preventDefault();actGo(b.dataset.act,b.dataset.id)}})}
 function chips(){const c={working:0,waiting:0,done:0,idle:0};STAFF.forEach(p=>c[stOf(p.id)]++);
  $("#chips").innerHTML=Object.keys(c).map(s=>`<span class="chip"><span class="dot" style="background:${STC[s]}"></span>${ST[s]}: ${c[s]}</span>`).join("")}
 
@@ -199,8 +206,8 @@ function renderRoom(){if(!cur)return;const ppl=STAFF.filter(p=>p.dept===cur);
  $("#rhint").textContent=cur==="lounge"?(()=>{const f=STAFF.filter(p=>stOf(p.id)!=="working"&&stOf(p.id)!=="waiting").map(p=>p.name);return f.length?"في الاستراحة دلوقتي: "+f.join("، "):"الكل شغال دلوقتي 💪"})():ppl.length?"اضغط على أي موظف تشوف مهامه أو تكلّفه":"";
  for(const p of ppl){const s=stOf(p.id);const b=document.createElement("button");b.className="hs "+s;b.style.cssText=`left:${p.x}%;top:${p.y}%;--c:${STC[s]}`;b.style.transform="translate(-50%,-100%)";
   const tk=live[p.id]&&live[p.id].task;b.innerHTML=`<span class="card"><b>${esc(p.name)}${p.lead?" ★":""}</b><i>${s==="working"?`<span class="typing">بيشتغل <i></i><i></i><i></i></span>`:ST[s]}</i>${tk&&s!=="idle"?`<span class="tk">${esc(tk)}</span>`:""}</span><span class="pin"></span>`;b.onclick=()=>openP(p.id);$("#scene").appendChild(b)}
- $("#rpeople").innerHTML=ppl.map(p=>{const s=stOf(p.id);return `<button class="person" style="--c:${STC[s]}" data-p="${p.id}"><b>${esc(p.name)}</b> ${p.lead?"<small style='display:inline'>(المدير)</small>":""}<small>${esc(p.role)}</small><div class="now"><span class="dot" style="display:inline-block;background:${STC[s]}"></span> ${ST[s]}${live[p.id]?" — "+esc(live[p.id].task):""}</div></button>`}).join("");
- document.querySelectorAll(".person").forEach(b=>b.onclick=()=>openP(b.dataset.p))}
+ $("#rpeople").innerHTML=ppl.map(p=>{const s=stOf(p.id);return `<div class="person" role="button" tabindex="0" style="--c:${STC[s]}" data-p="${p.id}"><b>${esc(p.name)}</b> ${p.lead?"<small style='display:inline'>(المدير)</small>":""}<small>${esc(p.role)}</small><div class="now"><span class="dot" style="display:inline-block;background:${STC[s]}"></span> ${ST[s]}${live[p.id]?" — "+esc(live[p.id].task):""}</div>${ACTS(p)}</div>`}).join("");
+ document.querySelectorAll(".person").forEach(b=>b.onclick=e=>{if(e.target.closest("[data-act]"))return;openP(b.dataset.p)});bindActs()}
 
 function openP(id){curP=id;const p=STAFF.find(x=>x.id===id);const s=stOf(id);$("#dname").textContent=p.name;$("#drole").textContent=p.role+" — "+DEPTS.find(d=>d.id===p.dept).name;
  $("#dstatus").innerHTML=`<span class="chip" style="display:inline-flex"><span class="dot" style="background:${STC[s]}"></span>${ST[s]}</span>`;
