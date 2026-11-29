@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مقر كورإكس — بث مباشر (تجربة 3D)</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--p:#150B1D;--p2:#2C1938;--a:#8E6BA8;--t:#F6F2FA}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#07040a;color:#fff;font-family:Tajawal,system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#grain{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55));mix-blend-mode:multiply}
+.hud{position:fixed;z-index:5;pointer-events:none;font-weight:700}
+#live{top:14px;left:14px;background:#c8141e;padding:6px 14px;border-radius:10px;display:flex;align-items:center;gap:8px;font-size:15px;letter-spacing:.5px}
+#live i{width:11px;height:11px;border-radius:50%;background:#fff;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.2}}
+#cam{top:14px;right:14px;background:rgba(0,0,0,.55);padding:6px 14px;border-radius:10px;font-size:15px}
+#clock{bottom:14px;left:14px;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:10px;font-size:15px;direction:ltr;font-variant-numeric:tabular-nums}
+#loc{bottom:14px;right:14px;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:10px;font-size:13px;color:#ddd}
+#tabs{position:fixed;z-index:6;top:58px;right:14px;display:flex;gap:6px;flex-wrap:wrap}
+#tabs button{pointer-events:auto;border:1px solid rgba(255,255,255,.25);background:rgba(20,10,30,.6);color:#fff;border-radius:9px;padding:5px 10px;font:700 12px Tajawal;cursor:pointer}
+#tabs button.on{background:var(--a);border-color:var(--a)}
+#sub{position:fixed;z-index:6;left:50%;bottom:64px;transform:translateX(-50%);max-width:min(760px,92vw);background:rgba(0,0,0,.62);padding:10px 18px;border-radius:12px;font-size:clamp(15px,2.2vw,21px);line-height:1.5;text-align:center;opacity:0;transition:opacity .35s}
+#sub.on{opacity:1}#sub b{color:#d7b8ef}
+#pip{position:fixed;z-index:7;left:14px;top:62px;width:min(230px,34vw);aspect-ratio:9/16;border-radius:16px;overflow:hidden;border:2px solid var(--a);box-shadow:0 10px 40px rgba(0,0,0,.6);opacity:0;transform:translateY(-8px) scale(.96);transition:.4s;background:#000}
+#pip.on{opacity:1;transform:none}
+#pip video{width:100%;height:100%;object-fit:cover;display:block}
+#pip .n{position:absolute;bottom:0;left:0;right:0;padding:18px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:14px}
+#pip .n small{display:block;color:#cbb6dc;font-weight:400;font-size:11px}
+#pip .rec{position:absolute;top:8px;left:8px;background:#c8141e;font-size:10px;padding:2px 7px;border-radius:6px}
+#card{position:fixed;z-index:9;left:50%;top:50%;transform:translate(-50%,-50%) scale(.95);background:var(--p);border:1px solid var(--a);border-radius:18px;padding:18px;width:min(320px,88vw);text-align:center;opacity:0;pointer-events:none;transition:.25s}
+#card.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+#card img{width:86px;height:86px;border-radius:50%;object-fit:cover;border:3px solid var(--a)}
+#card h3{margin:8px 0 2px}#card p{margin:0 0 6px;color:#cbb6dc;font-size:13px}
+#card .t{font-size:12px;color:#ddd;background:rgba(255,255,255,.06);border-radius:10px;padding:8px;margin:8px 0;max-height:90px;overflow:auto;text-align:right}
+#card a,#card button{display:block;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:0;font:800 15px Tajawal;cursor:pointer;text-decoration:none}
+#card a{background:var(--a);color:#fff}#card button{background:transparent;color:#cbb6dc;border:1px solid #3c2a4a}
+#load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--p);font-size:18px;transition:opacity .5s}
+#hint{position:fixed;z-index:6;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:#bbb;background:rgba(0,0,0,.4);padding:4px 10px;border-radius:8px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="grain"></div>
+<div id="live" class="hud"><i></i>مباشر LIVE</div>
+<div id="cam" class="hud">CAM 01 · مكتب المبيعات</div>
+<div id="tabs"></div>
+<div id="clock" class="hud">--</div>
+<div id="loc" class="hud">مقر كورإكس · KAFD · الرياض</div>
+<div id="pip"><div class="rec">● REC</div><video muted loop playsinline></video><div class="n"></div></div>
+<div id="sub"></div>
+<div id="hint">دوس على أي موظف عشان تكلّمه</div>
+<div id="card"><img alt=""><h3></h3><p></p><div class="t"></div><a>🎙️ كلّمه دلوقتي</a><button>رجوع للبث</button></div>
+<div id="load">جاري تشغيل كاميرات المقر…</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $=s=>document.querySelector(s);
+const API="https://corex.app.n8n.cloud/webhook/hq-nd6gRyhyMRCI-tasks";
+const PEOPLE=[
+ {id:"khaled",name:"كريم",role:"مدير المبيعات",suit:0x2b2d33,skin:0x8a6a55,home:[-2.2,0,-1.2],face:Math.PI*0.05},
+ {id:"reem",name:"هيا",role:"الليدز وتسجيلها",suit:0x1d2a4a,skin:0x9a7a62,home:[0.3,0,-1.55],face:0},
+ {id:"noura",name:"دينا",role:"متابعة العملاء",suit:0x4c5a3c,skin:0x9a7a62,home:[2.1,0,-1.55],face:0},
+];
+const VER="lab1";
+
+/* ---------- renderer / scene ---------- */
+const cv=$("#c");
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,1.75));R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene();S.background=new THREE.Color(0x0e0a12);
+const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const CAM=new THREE.PerspectiveCamera(52,1,0.05,100);
+
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:0,...o});
+function box(w,h,d,m,x,y,z,parent=S){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;parent.add(b);return b}
+
+/* skyline (soft, blurred KAFD view) */
+const skyTex=canvasTex(2048,700,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#9fc3e6');gr.addColorStop(.7,'#dfe8ee');gr.addColorStop(1,'#e9e3d6');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.filter='blur(3px)';
+ const tw=(x,bw,bh,c)=>{g.fillStyle=c;g.fillRect(x,h-bh,bw,bh)};
+ for(let i=0;i<60;i++){const x=Math.random()*w,bw=30+Math.random()*70,bh=60+Math.random()*180;tw(x,bw,bh,`rgba(${150+Math.random()*30},${160+Math.random()*30},${175+Math.random()*30},.85)`)}
+ // KAFD-like towers
+ [[620,90,470],[760,70,390],[900,110,520],[1080,80,430],[1240,95,480],[1400,70,360]].forEach(([x,bw,bh],i)=>{const gg=g.createLinearGradient(x,0,x+bw,0);gg.addColorStop(0,'#7f9bb5');gg.addColorStop(.5,'#c4d6e6');gg.addColorStop(1,'#6f8aa5');g.fillStyle=gg;g.beginPath();g.moveTo(x,h);g.lineTo(x,h-bh+(i%2?40:0));g.lineTo(x+bw*.5,h-bh);g.lineTo(x+bw,h-bh+(i%2?0:50));g.lineTo(x+bw,h);g.fill()});
+ // Kingdom-centre style silhouette
+ g.fillStyle='#8aa3ba';const kx=1700,kw=120,kh=560;g.beginPath();g.moveTo(kx,h);g.lineTo(kx+10,h-kh);g.lineTo(kx+kw-10,h-kh);g.lineTo(kx+kw,h);g.fill();
+ g.globalCompositeOperation='destination-out';g.beginPath();g.ellipse(kx+kw/2,h-kh+70,38,70,0,0,Math.PI*2);g.fill();g.globalCompositeOperation='source-over';
+ g.filter='none';g.fillStyle='rgba(255,255,255,.18)';g.fillRect(0,0,w,h)});
+
+/* dashboard texture */
+function dashTex(){return canvasTex(1024,576,(g,w,h)=>{g.fillStyle='#1b1030';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='700 34px Tajawal, sans-serif';g.fillText('Sales Overview',36,58);
+ const card=(x,y,cw,ch)=>{g.fillStyle='#2a1a45';g.beginPath();g.roundRect(x,y,cw,ch,16);g.fill()};
+ card(30,90,300,220);card(350,90,640,220);card(30,330,640,220);card(690,330,300,220);
+ g.lineWidth=34;['#8E6BA8','#5b8def','#c08ee0'].forEach((c,i)=>{g.strokeStyle=c;g.beginPath();g.arc(180,200,70,i*2.1,i*2.1+1.9);g.stroke()});
+ g.fillStyle='#fff';g.font='800 44px Tajawal';g.fillText('40',150,215);g.font='20px Tajawal';g.fillStyle='#bba7cc';g.fillText('Target',148,245);
+ for(let i=0;i<12;i++){const bh=40+Math.random()*130;g.fillStyle=i%2?'#8E6BA8':'#6d5bd0';g.fillRect(380+i*50,290-bh,30,bh)}
+ g.strokeStyle='#b78ee0';g.lineWidth=5;g.beginPath();for(let i=0;i<10;i++){const x=60+i*62,y=520-i*14-Math.random()*40;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+ g.fillStyle='#fff';g.font='800 64px Tajawal';g.fillText('35',720,430);g.font='22px Tajawal';g.fillStyle='#bba7cc';g.fillText('Companies added',720,470)})}
+
+/* CoreX logo wall */
+const logoTex=canvasTex(1024,1024,(g,w,h)=>{g.fillStyle='#2a1838';g.fillRect(0,0,w,h);g.shadowColor='#f3d9ff';g.shadowBlur=40;g.fillStyle='#fff';g.font='800 170px Tajawal, sans-serif';g.textAlign='center';g.fillText('CoreX',w/2,h/2+60);g.font='700 54px Tajawal';g.fillText('SOLUTIONS',w/2,h/2+140)});
+const appleTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#d9dadc';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='150px -apple-system, "Segoe UI Symbol", sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('',w/2,h/2+8);g.beginPath();g.fillStyle='#f8f8f8';g.arc(w/2,h/2+14,40,0,7);g.globalAlpha=.0;g.fill()});
+const screenTex=canvasTex(512,300,(g,w,h)=>{g.fillStyle='#f4f5f8';g.fillRect(0,0,w,h);g.fillStyle='#714B67';g.fillRect(0,0,w,34);g.fillStyle='#ddd';for(let i=0;i<8;i++)g.fillRect(20,50+i*30,w-40,18)});
+
+/* ---------- build office ---------- */
+const oak=M(0xc9a27a,{roughness:.55}),white=M(0xeeeae6,{roughness:.9}),dark=M(0x141416,{roughness:.5}),purple=M(0x3a2350,{roughness:.8});
+const glass=new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:.92,roughness:.06,thickness:.02,transparent:true,opacity:.35});
+const frosted=new THREE.MeshPhysicalMaterial({color:0xffffff,transmission:.7,roughness:.55,transparent:true,opacity:.55});
+const silver=M(0xcfd1d4,{metalness:.85,roughness:.28});
+// floor & ceiling
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(22,14),M(0xb89b7e,{roughness:.75}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+const ce=new THREE.Mesh(new THREE.PlaneGeometry(22,14),white);ce.rotation.x=Math.PI/2;ce.position.y=3.1;S.add(ce);
+// back window wall (z=-3.2) x from -4 to 11
+const win=new THREE.Mesh(new THREE.PlaneGeometry(15,3.1),new THREE.MeshBasicMaterial({map:skyTex}));win.position.set(3.5,1.55,-3.35);S.add(win);
+for(let x=-4;x<=11;x+=1.5)box(.06,3.1,.06,dark,x,1.55,-3.25);
+box(15,.08,.1,dark,3.5,.04,-3.25);
+// left wall sales (x=-4) with TV
+box(.15,3.1,7,white,-4.05,1.55,0);
+const tv=box(.05,1.15,2,M(0x050505),-3.95,1.75,-0.4);tv.rotation.y=0;
+const tvs=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.07),new THREE.MeshBasicMaterial({map:dashTex()}));tvs.rotation.y=Math.PI/2;tvs.position.set(-3.92,1.75,-0.4);S.add(tvs);
+// purple accent wall + logo (between rooms x=4.5)
+box(.18,3.1,2.4,purple,4.4,1.55,-2.0);
+const lg=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.2),new THREE.MeshBasicMaterial({map:logoTex}));lg.rotation.y=-Math.PI/2;lg.position.set(4.3,1.9,-2.0);S.add(lg);
+const lgL=new THREE.PointLight(0xe8c8ff,4,3);lgL.position.set(3.9,1.9,-2);S.add(lgL);
+// glass partition between sales and meeting (x=4.4, z -0.8..3) with door gap
+box(.04,3.1,2.2,glass,4.4,1.55,1.9);box(.04,.08,3.8,dark,4.4,3.05,1);
+// meeting room right wall
+box(.15,3.1,7,white,11.05,1.55,0);
+const tv2=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.07),new THREE.MeshBasicMaterial({map:dashTex()}));tv2.rotation.y=-Math.PI/2;tv2.position.set(10.95,1.75,-0.6);S.add(tv2);
+// front partitions (frosted) so corridor feel
+box(15,1.1,.04,frosted,3.5,.55,3.4);
+// plants
+function plant(x,z,s=1){const pot=box(.32*s,.38*s,.32*s,M(0xd9d4cc),x,.19*s,z);for(let i=0;i<9;i++){const l=new THREE.Mesh(new THREE.ConeGeometry(.06*s,.7*s,5),M(0x3f7a3a,{roughness:.8}));l.position.set(x+(Math.random()-.5)*.12,.55*s,z+(Math.random()-.5)*.12);l.rotation.set((Math.random()-.5)*.8,0,(Math.random()-.5)*.8);S.add(l)}}
+plant(-3.5,-2.8,1.4);plant(3.9,-2.8,1.5);plant(10.4,-2.8,1.4);plant(-3.5,2.9,1.1);
+// sales desks (standing height .95) : long desk along z=-1.1
+function desk(x,z,w,d){box(w,.05,d,oak,x,.95,z);box(.05,.95,d-.1,silver,x-w/2+.1,.475,z);box(.05,.95,d-.1,silver,x+w/2-.1,.475,z)}
+desk(1.2,-1.0,4.2,.9);
+function imac(x,z,ry=0){const g=new THREE.Group();g.position.set(x,.975,z);g.rotation.y=ry;S.add(g);
+ box(.62,.42,.03,silver,0,.42,0,g);
+ const back=new THREE.Mesh(new THREE.PlaneGeometry(.2,.2),new THREE.MeshBasicMaterial({map:appleTex,transparent:true}));back.position.set(0,.48,.0165);g.add(back);
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(.58,.33),new THREE.MeshBasicMaterial({map:screenTex}));scr.rotation.y=Math.PI;scr.position.set(0,.45,-.0165);g.add(scr);
+ box(.12,.25,.03,silver,0,.12,.05,g);box(.2,.01,.16,silver,0,.005,.05,g);return g}
+// iMacs face the employees (who stand at z≈-1.55 facing +z) => screen toward -z, back (logo) toward camera (+z)
+imac(0.3,-0.85);imac(2.1,-0.85);
+box(.08,.1,.08,M(0x111111),1.2,1.03,-0.75);// mug
+// meeting table
+box(3.2,.05,1.3,oak,7.7,.75,-0.6);box(.08,.75,.08,silver,6.4,.375,-0.6);box(.08,.75,.08,silver,9,.375,-0.6);
+function chair(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;S.add(g);box(.48,.06,.46,dark,0,.48,0,g);box(.48,.55,.05,dark,0,.78,-.22,g);box(.05,.46,.05,silver,0,.23,0,g);}
+[6.7,7.7,8.7].forEach(x=>{chair(x,-1.45,0);chair(x,.25,Math.PI)});
+// lights
+S.add(new THREE.HemisphereLight(0xfff4e6,0x3a2a2a,.65));
+const sun=new THREE.DirectionalLight(0xfff1dc,1.6);sun.position.set(3,6,-8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:8,bottom:-8});S.add(sun);
+[[-1.5,0],[1.5,0],[7.7,-.6],[1.2,2.2]].forEach(([x,z])=>{const l=new THREE.PointLight(0xffe2bd,7,7,1.6);l.position.set(x,2.9,z);S.add(l);const d=new THREE.Mesh(new THREE.CircleGeometry(.16,24),new THREE.MeshBasicMaterial({color:0xfff4e0}));d.rotation.x=Math.PI/2;d.position.set(x,3.09,z);S.add(d)});
+
+/* ---------- cameras ---------- */
+const CAMS=[
+ {id:"c1",name:"CAM 01 · مكتب المبيعات",pos:[0.6,2.75,3.0],look:[0.4,1.2,-1.4]},
+ {id:"c2",name:"CAM 02 · أوضة الاجتماعات",pos:[7.7,2.75,2.8],look:[7.7,1.0,-0.8]},
+ {id:"c3",name:"CAM 03 · الدور كامل",pos:[3.6,2.95,5.6],look:[3.6,1.0,-1.2]},
+];
+let camI=0,camAuto=true,zoomTarget=null;
+const camPos=new THREE.Vector3(...CAMS[0].pos),camLook=new THREE.Vector3(...CAMS[0].look);
+$("#tabs").innerHTML=CAMS.map((c,i)=>`<button data-i="${i}">${c.name.split('·')[0]}</button>`).join('')+'<button data-i="auto" class="on">تلقائي</button>';
+$("#tabs").onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==='auto'){camAuto=true}else{camAuto=false;setCam(+b.dataset.i)}paintTabs()};
+function paintTabs(){[...$("#tabs").children].forEach(b=>b.classList.toggle('on',b.dataset.i==='auto'?camAuto:(!camAuto&&+b.dataset.i===camI)))}
+function setCam(i){camI=i;$("#cam").textContent=CAMS[i].name;paintTabs()}
+
+/* ---------- characters ---------- */
+const loader=new GLTFLoader();
+const people={};
+function nameTag(p){const t=canvasTex(512,160,()=>{});const c=t.image,g=c.getContext('2d');
+ const img=new Image();img.crossOrigin='anonymous';img.onload=()=>{draw(img)};img.src=`../av/${p.id}.jpg?v=${VER}`;draw();
+ function draw(im){g.clearRect(0,0,512,160);g.fillStyle='rgba(21,11,29,.82)';g.beginPath();g.roundRect(4,24,504,112,56);g.fill();g.strokeStyle='#8E6BA8';g.lineWidth=4;g.stroke();
+  g.save();g.beginPath();g.arc(452,80,48,0,7);g.clip();if(im)g.drawImage(im,404,32,96,96);else{g.fillStyle='#8E6BA8';g.fill()}g.restore();
+  g.fillStyle='#fff';g.font='800 46px Tajawal';g.textAlign='right';g.fillText(p.name,390,78);g.font='28px Tajawal';g.fillStyle='#cbb6dc';g.fillText(p.role,390,118);t.needsUpdate=true}
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.scale.set(.9,.28,1);sp.renderOrder=10;return sp}
+async function loadPeople(){
+ const gltf=await loader.loadAsync('Xbot.glb');
+ for(const p of PEOPLE){
+  const o=SkeletonUtils.clone(gltf.scene);o.scale.setScalar(1.0);
+  o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.material=n.material.clone();if(/Joints/i.test(n.material.name))n.material.color.setHex(p.skin);else n.material.color.setHex(p.suit);n.material.metalness=.1;n.material.roughness=.6}});
+  o.position.set(...p.home);o.rotation.y=p.face;S.add(o);
+  const mixer=new THREE.AnimationMixer(o);const acts={};gltf.animations.forEach(a=>acts[a.name]=mixer.clipAction(a));
+  acts.idle.play();
+  const tag=nameTag(p);tag.position.set(0,2.05,0);o.add(tag);
+  const hit=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1.9,8),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.95;hit.userData.pid=p.id;o.add(hit);
+  people[p.id]={...p,o,mixer,acts,cur:'idle',path:null,speed:1.05,hit,task:'',tasks:[]};
+ }
+}
+function play(pp,name,fade=.35){if(pp.cur===name)return;const a=pp.acts[name]||pp.acts.idle,b=pp.acts[pp.cur];a.reset().setEffectiveWeight(1).fadeIn(fade).play();if(b)b.fadeOut(fade);pp.cur=name}
+function walkTo(pp,pts){return new Promise(res=>{pp.path={pts:pts.map(v=>new THREE.Vector3(v[0],0,v[1])),i:0,res};play(pp,'walk')})}
+function faceTo(pp,x,z){pp.targetRot=Math.atan2(x-pp.o.position.x,z-pp.o.position.z)}
+
+/* ---------- speech / zoom ---------- */
+const pip=$("#pip"),pv=pip.querySelector('video'),sub=$("#sub");
+function say(pp,text,ms=4200){return new Promise(res=>{
+ zoomTarget=pp;sub.innerHTML=`<b>${pp.name}:</b> ${text}`;sub.classList.add('on');
+ pv.src=`../av/${pp.id}_lg.mp4?v=${VER}`;pv.poster=`../av/${pp.id}_lg.jpg?v=${VER}`;pv.play().catch(()=>{});
+ pip.querySelector('.n').innerHTML=`${pp.name}<small>${pp.role} · بيتكلم دلوقتي</small>`;pip.classList.add('on');
+ play(pp,'agree',.25);setTimeout(()=>{play(pp,'idle');res()},ms)})}
+function hush(){zoomTarget=null;sub.classList.remove('on');pip.classList.remove('on')}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- real tasks ---------- */
+async function loadTasks(){try{const r=await fetch(API,{cache:'no-store'});if(!r.ok)return;const j=await r.json();const list=(Array.isArray(j)?j:(j.data||[])).filter(t=>t&&t.id!=null&&!['done','rejected'].includes(t.status));
+ for(const id in people){people[id].tasks=list.filter(t=>t.assignee===id).map(t=>String(t.title||'').replace(/^[▶️\s]+/,''))}}catch(e){}}
+const tk=(pp,i=0)=>{const t=pp.tasks[i%Math.max(1,pp.tasks.length)];return t?t.replace(/\s+/g,' ').slice(0,70):''};
+
+/* ---------- daily-life script (loops) ---------- */
+async function life(){
+ const K=people.khaled,H=people.reem,D=people.noura;let n=0;
+ while(true){
+  await loadTasks();
+  camAuto&&setCam(0);
+  faceTo(K,1,-1.5);await wait(1200);
+  await say(K,'يا جماعة، صباح الخير. '+(tk(K,n)?('النهارده شغالين على: '+tk(K,n)):'نراجع أرقام النهارده على أودو.'));
+  faceTo(K,0.3,-1.55);
+  await say(H,tk(H,n)?('أنا ماسكة: '+tk(H,n)+'.'):'دخّلت شركات جديدة على أودو، والباقي قبل الضهر.');
+  await say(D,tk(D,n)?('وأنا شغالة على: '+tk(D,n)+'.'):'وأنا بتابع العملاء اللي طلبوا عروض أسعار.');
+  await say(K,'تمام. هيا، تعالي معايا أوضة الاجتماعات نراجع الفرص.',3600);hush();
+  // walk to meeting room
+  const kw=walkTo(K,[[-1,0.6],[3.2,1.2],[5.3,1.3],[6.7,-0.1]]);await wait(900);
+  const hw=walkTo(H,[[0.3,0.4],[3.4,1.3],[5.5,1.5],[8.7,-0.1]]);
+  if(camAuto){await wait(1500);setCam(2);await kw;setCam(1)}else await Promise.all([kw,hw]);
+  await hw;faceTo(K,8.7,-0.1);faceTo(H,6.7,-0.1);await wait(600);
+  await say(K,'نبدأ بالفرص الجديدة اللي دخلت امبارح. فيه مين طالب عرض سعر؟');
+  await say(H,'فيه تلات شركات مستنيين، وسجّلت لكل واحدة ميعاد متابعة على أودو.');
+  await say(K,'ممتاز. ابعتيهم لدينا، والتقرير يوصل لباش مهندس أحمد آخر اليوم.',3800);hush();
+  // back
+  const kb=walkTo(K,[[5.4,1.2],[2.5,1.0],[-2.2,-1.2]]);await wait(700);const hb=walkTo(H,[[5.6,1.4],[2.6,1.2],[0.3,-1.55]]);
+  if(camAuto){await wait(1200);setCam(2)}
+  await Promise.all([kb,hb]);faceTo(K,1,-1.5);faceTo(H,0.3,3);if(camAuto)setCam(0);
+  await say(D,'يا كريم، العميل اللي كلمته الصبح وافق على الميعاد بكره الساعة عشرة.',4200);
+  await say(K,'جميل، سجّليه في الـCRM وابعتي له تأكيد.',3200);hush();
+  await wait(9000);n++;
+ }
+}
+
+/* ---------- loop ---------- */
+const clock=new THREE.Clock();
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);CAM.aspect=w/h;CAM.fov=w<h?68:50;CAM.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+function tick(){const dt=Math.min(clock.getDelta(),.05);
+ for(const id in people){const pp=people[id];pp.mixer.update(dt);
+  if(pp.path){const t=pp.path.pts[pp.path.i],p=pp.o.position,d=t.clone().sub(p);d.y=0;const L=d.length();
+   if(L<.05){pp.path.i++;if(pp.path.i>=pp.path.pts.length){const r=pp.path.res;pp.path=null;play(pp,'idle');r()}}
+   else{d.normalize();p.addScaledVector(d,Math.min(L,pp.speed*dt));pp.targetRot=Math.atan2(d.x,d.z)}}
+  if(pp.targetRot!=null){let a=pp.targetRot-pp.o.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));pp.o.rotation.y+=a*Math.min(1,dt*6)}}
+ // camera: fixed CCTV positions, smooth zoom toward speaker's face
+ const c=CAMS[camI];const bp=new THREE.Vector3(...c.pos),bl=new THREE.Vector3(...c.look);
+ if(zoomTarget){const f=zoomTarget.o.position.clone().add(new THREE.Vector3(0,1.55,0));bl.copy(f);bp.lerp(f,.42)}
+ camPos.lerp(bp,1-Math.pow(.02,dt));camLook.lerp(bl,1-Math.pow(.02,dt));CAM.position.copy(camPos);CAM.lookAt(camLook);
+ R.render(S,CAM);requestAnimationFrame(tick)}
+
+/* ---------- clock + clicks ---------- */
+setInterval(()=>{$("#clock").textContent=new Date().toLocaleString('en-GB',{timeZone:'Asia/Riyadh',hour12:false}).replace(',','  ')},1000);
+const ray=new THREE.Raycaster(),mp=new THREE.Vector2();
+cv.addEventListener('click',e=>{mp.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mp,CAM);
+ const hits=ray.intersectObjects(Object.values(people).map(p=>p.hit));if(!hits.length)return;const pp=people[hits[0].object.userData.pid];
+ const c=$("#card");c.querySelector('img').src=`../av/${pp.id}.jpg?v=${VER}`;c.querySelector('h3').textContent=pp.name;c.querySelector('p').textContent=pp.role;
+ c.querySelector('.t').innerHTML=pp.tasks.length?pp.tasks.slice(0,4).map(t=>'• '+t).join('<br>'):'بيشتغل على مهامه اليومية';
+ c.querySelector('a').href=`../?call=${pp.id}`;c.classList.add('on')});
+$("#card button").onclick=()=>$("#card").classList.remove('on');
+
+await loadPeople();
+$("#load").style.opacity=0;setTimeout(()=>$("#load").remove(),600);
+tick();life();
+</script>
+</body>
+</html>
