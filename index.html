@@ -242,7 +242,7 @@ function callP(id){const p=STAFF.find(x=>x.id===id);if(!p)return;const d=DEPTS.f
  $("#drawer").classList.remove("on");$("#cva").textContent="";$("#cva").style.backgroundImage="url(av/"+id+".jpg?v="+VER+")";if(id==="shahd"||id==="nada"){$("#cv").style.setProperty("--bg","url(av/"+id+"_lg.jpg?v="+VER+")");$("#cv").classList.add("big")}else{$("#cv").classList.remove("big")}$("#cvn").textContent=p.name;$("#cvr").textContent=p.role+(d?" — "+d.name:"");
  $("#cvtr").innerHTML="";cvUI(false);cvState("اضغط «ابدأ المكالمة» واسمح للمايك، وكلّم "+p.name+" بصوتك.");$("#cv").classList.add("on");
  history.pushState({room:cur,call:id},"",location.hash||"#");loadEL().catch(()=>{})}
-const LIVE_TOKEN="https://corex.app.n8n.cloud/webhook/hq-live-token";let gl=null;
+const DECIDE="https://corex.app.n8n.cloud/webhook/hq-decide-web";const LIVE_TOKEN="https://corex.app.n8n.cloud/webhook/hq-live-token";let gl=null;
 async function startGemini(id,p,d,mine){
  const r=await fetch(LIVE_TOKEN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,name:p.name,role:p.role,dept:d?d.name:"",tasks:mine,staff:STAFF.map(x=>`${x.id}: ${x.name} — ${x.role}`).join("\n")})});
  const j=await r.json();if(!j.token)throw new Error(j.error||"token");
@@ -252,13 +252,16 @@ async function startGemini(id,p,d,mine){
    onOpen:()=>{ok=true;clearTimeout(to);cvUI(true);cvState("متصل — اتكلم براحتك","listen");res(g)},
    onMode:m=>m==="speaking"?cvState(p.name+(isMonaF(id)?" بتتكلم…":" بيتكلم…"),"speak"):cvState("بيسمعك… اتكلم","listen"),
    onText:say,onTurn:()=>{bub={u:null,a:null}},
-   onTool:async(name,a)=>{if(name!=="add_task")return"أداة مش معروفة";const as=STAFF.some(x=>x.id===a.assignee)?a.assignee:id;
+   onTool:async(name,a)=>{if(name==="record_decision"){const rr=await fetch(DECIDE,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({k:HQK,task_id:String(a.task_id||""),decision:String(a.decision||""),note:String(a.note||""),by:p.name})});let m="";try{m=(await rr.json()).message||""}catch(e){}setTimeout(load,1500);return m||("HTTP "+rr.status)}if(name!=="add_task")return"أداة مش معروفة";const as=STAFF.some(x=>x.id===a.assignee)?a.assignee:id;
     const rr=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:String(a.title||"مهمة من مكالمة").slice(0,120),details:String(a.details||a.title||"")+"\n\n(اتسجلت من مكالمة صوتية مع "+p.name+")",assignee:as})});
     if(!rr.ok)throw new Error("HTTP "+rr.status);setTimeout(load,1500);const w=STAFF.find(x=>x.id===as);return"اتسجلت المهمة باسم "+(w?w.name:as)},
    onClose:(why,was)=>{gl=null;if(!ok){clearTimeout(to);rej(new Error(why));return}cvUI(false);$("#cvs").disabled=false;$("#cvs").textContent="📞 اتصل تاني";cvState("المكالمة خلصت. أي طلب قلته اتسجل وهيتنفذ.")}
   }).then(x=>{g=x;if(ok)res(g)}).catch(e=>{clearTimeout(to);rej(e)})})}
 async function startCall(){const id=callId;const p=STAFF.find(x=>x.id===id);if(!p)return;const d=DEPTS.find(x=>x.id===p.dept);
- const mine=tasks.filter(t=>t.to===id).slice(0,6).map((t,i)=>`${i+1}) ${t.title} — ${PILL[t.status]||t.status}${t.report?": "+String(t.report).replace(/https?:\S+/g,"").slice(0,350):""}`).join("\n")||"مفيش مهام مسجلة لسه.";
+ const myAll=tasks.filter(t=>t.to===id);const clip=x=>String(x||"").replace(/https?:\S+/g,"").replace(/\s+/g," ").slice(0,350);
+ const wt=myAll.filter(t=>t.status==="waiting").slice(0,6).map(t=>`رقم ${t.id}: ${t.title} — مستنية قرارك${t.report?": "+clip(t.report):""}`);
+ const wk=myAll.filter(t=>["new","working","approved"].includes(t.status)).slice(0,5).map(t=>`- ${t.title} (شغالين عليها، مش محتاجة قرار)`);
+ const mine=(wt.length?"محتاجة قرار أستاذ أحمد:\n"+wt.join("\n"):"مفيش حاجة مستنية قراره دلوقتي — ما تعرضش عليه أي موافقات.")+(wk.length?"\n\nشغال عليه دلوقتي:\n"+wk.join("\n"):"")+"\n\nقاعدة: أول ما يوافق أو يرفض على مهمة برقمها، استخدم أداة record_decision فورًا. المهام اللي اتوافق عليها أو اترفضت أو خلصت ما تتعرضش عليه تاني.";
  $("#cvs").disabled=true;cvState("بيتصل…");const canG=!FEM.has(id)&&!/[?&]engine=e/.test(location.search)&&!!(window.GLive&&GLive.prepare());
  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}
  catch(e){$("#cvs").disabled=false;cvState("المايك مقفول — اسمح للمايك من إعدادات المتصفح. لو فاتح من جوه تيليجرام، افتح الرابط في سفاري أو كروم.");return}
