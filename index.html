@@ -137,7 +137,7 @@ if(!HQK){if(document.body)hqLock();else document.addEventListener("DOMContentLoa
 <script src="glive.js?v=12"></script>
 <script>
 const MEDIA={};const IMG=n=>MEDIA[n]||(n[0]==="v"?n+".mp4":n+".jpg?v="+(typeof VER!=="undefined"?VER:"1"));
-const VER="20261130a";const VID=n=>IMG("v"+n)+"?v="+VER;
+const VER="20261130b";const VID=n=>IMG("v"+n)+"?v="+VER;
 function playV(v,src){v.classList.remove("on");v.onloadeddata=()=>{v.classList.add("on");v.play().catch(()=>{})};v.onerror=()=>v.classList.remove("on");v.src=src}
 const DEPTS=[
 {id:"owner",name:"مكتب المدير التنفيذي"},{id:"mgmt",name:"الإدارة العليا"},{id:"data",name:"تحليل البيانات والأمن السيبراني"},{id:"impl",name:"المشاريع والتنفيذ"},
@@ -216,7 +216,7 @@ function openP(id){curP=id;const p=STAFF.find(x=>x.id===id);const s=stOf(id);$("
  $("#drawer").classList.add("on");history.pushState({room:cur,drawer:id},"",location.hash||"#")}
 
 const FEM=new Set(["shahd","reem","noura","lina","sara","haya","dana","jood","lama","rahaf","rima","nada","rana"]);
-const VOICE={"omar":"PmRaqkJ2uk3Y9jrp9UjJ","ziad":"Rs6W7zDzDMy5M4DoQvwj","hamad":"IES4nrmZdUBHByLBde0P","shahd":"Fzd3U2Lg11XFN32IEcQV","nada":"kQ2VDreF7XEea8InkZmA","khaled":"OFHP1Qg30FPoNfkUFFlA","reem":"GLRyn2pNxpZ4FAjmlY3z","yousef":"hYqZq4J77gUOQZK4uSvg","noura":"80le32Uz2DfWFo4Foz0p","lina":"vWDp3PLsTWjIhBxxUKh9","sara":"I3u6waC588j43py1kDN2","fahad":"5REPlS2Ja1VZ7zNA0ykn","majed":"ihycSANIrpHfhWoaq1g3","abdullah":"VMy40598IGgDeaOE8phq","haya":"LjKPkQHpXCsWoy7Pjq4U","dana":"6aXW46RTUz6Y2lkBGQ1a","sultan":"ocqVw6LVSdCxCra4XhMH","tarek":"x6fvBLXv9YxzoVJQ0wp6","jood":"I3u6waC588j43py1kDN2","rakan":"ckGEQg6YnSVooU5uDRsF","lama":"L10lEremDiJfPicq5CPh","badr":"mX8opBj7bbi4G2cE9j2w","rahaf":"vWDp3PLsTWjIhBxxUKh9","nayef":"QfMIySsRuJWjZPZCnDQp","rana":"L10lEremDiJfPicq5CPh","adham":"QfMIySsRuJWjZPZCnDQp","nasser":"JTMaHm6sHVI3NZgPaWDz","waleed":"FXJhBZJ1DJMO0U4ZPSur","rima":"LjKPkQHpXCsWoy7Pjq4U"};
+const VOICE={"omar":"PmRaqkJ2uk3Y9jrp9UjJ","ziad":"Rs6W7zDzDMy5M4DoQvwj","hamad":"68MRVrnQAt8vLbu0FCzw","shahd":"Fzd3U2Lg11XFN32IEcQV","nada":"kQ2VDreF7XEea8InkZmA","khaled":"OFHP1Qg30FPoNfkUFFlA","reem":"YwQu4f7UeJh7h0uWMnEn","yousef":"hYqZq4J77gUOQZK4uSvg","noura":"80le32Uz2DfWFo4Foz0p","lina":"vWDp3PLsTWjIhBxxUKh9","sara":"I3u6waC588j43py1kDN2","fahad":"5REPlS2Ja1VZ7zNA0ykn","majed":"ihycSANIrpHfhWoaq1g3","abdullah":"VMy40598IGgDeaOE8phq","haya":"LjKPkQHpXCsWoy7Pjq4U","dana":"6aXW46RTUz6Y2lkBGQ1a","sultan":"ocqVw6LVSdCxCra4XhMH","tarek":"x6fvBLXv9YxzoVJQ0wp6","jood":"I3u6waC588j43py1kDN2","rakan":"ckGEQg6YnSVooU5uDRsF","lama":"L10lEremDiJfPicq5CPh","badr":"mX8opBj7bbi4G2cE9j2w","rahaf":"vWDp3PLsTWjIhBxxUKh9","nayef":"QfMIySsRuJWjZPZCnDQp","rana":"L10lEremDiJfPicq5CPh","adham":"QfMIySsRuJWjZPZCnDQp","nasser":"JTMaHm6sHVI3NZgPaWDz","waleed":"FXJhBZJ1DJMO0U4ZPSur","rima":"LjKPkQHpXCsWoy7Pjq4U"};
 const LGV=new Set(["hamad","khaled","reem","noura","lina","sara","fahad","majed","abdullah","sultan","tarek","rakan","jood","adham","badr","rahaf","rana","nasser"]);let PRE=null;
 const AG_MONA="agent_1901m7znrmtmfbfswmd325epwv07",AG_F="agent_3701m81ztkykfh9b8je1ytjwynxd",AG_M="agent_5301m81zvyzae7jsrq9j0j09dwq5",AG_NADA="agent_9801m8fcj2csec2r05h8rmv82y3v",AG_HAYA="agent_6401m8m9trbsfybbdkp2r5f18nw8",EL_TOKEN="https://corex.app.n8n.cloud/webhook/hq-el-token";
 let EL=null,conv=null,callId=null,muted=false,SIM=null,simli=null;
