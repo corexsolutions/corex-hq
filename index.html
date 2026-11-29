@@ -137,7 +137,7 @@ if(!HQK){if(document.body)hqLock();else document.addEventListener("DOMContentLoa
 <script src="glive.js?v=12"></script>
 <script>
 const MEDIA={};const IMG=n=>MEDIA[n]||(n[0]==="v"?n+".mp4":n+".jpg?v="+(typeof VER!=="undefined"?VER:"1"));
-const VER="20261129s";const VID=n=>IMG("v"+n)+"?v="+VER;
+const VER="20261129t";const VID=n=>IMG("v"+n)+"?v="+VER;
 function playV(v,src){v.classList.remove("on");v.onloadeddata=()=>{v.classList.add("on");v.play().catch(()=>{})};v.onerror=()=>v.classList.remove("on");v.src=src}
 const DEPTS=[
 {id:"owner",name:"مكتب المدير التنفيذي"},{id:"mgmt",name:"الإدارة العليا"},{id:"data",name:"تحليل البيانات والأمن السيبراني"},{id:"impl",name:"المشاريع والتنفيذ"},
@@ -285,8 +285,9 @@ async function startCall(){const id=callId;const p=STAFF.find(x=>x.id===id);if(!
   const oc=opts.onConnect;opts.onConnect=a=>{oc(a);const mute=()=>conv?conv.setVolume({volume:0}):setTimeout(mute,10);mute()}}
  const sess=async t=>{const {agentId,...rest}=opts;const r=await fetch(EL_TOKEN,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({agent_id:agentId})});const j=await r.json();const a=t==="webrtc"?{conversationToken:j.token}:{signedUrl:j.signed_url};if(!j.token&&!j.signed_url)throw new Error("no token");return C.Conversation.startSession({...rest,...a,connectionType:t})};
  if(face){try{conv=await sess("websocket");try{conv.setVolume({volume:0.6})}catch(e){};conv.setVolume({volume:0});return}catch(e0){console.log(e0);try{await face.stop()}catch(e){}simli=null;$("#cv").classList.remove("avt");delete opts.onAudio}}
- try{conv=await sess("webrtc")}
- catch(e1){try{conv=await sess("websocket");try{conv.setVolume({volume:0.6})}catch(e){}}catch(e2){$("#cvs").disabled=false;cvState("المكالمة ما اتفتحتش — جرّب تاني بعد شوية.");console.log(e1,e2)}}}
+ const wt=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))]);
+ try{conv=await wt(sess("websocket"),12000);try{conv.setVolume({volume:0.6})}catch(e){}}
+ catch(e1){try{if(conv){try{await conv.endSession()}catch(e){}conv=null}conv=await wt(sess("webrtc"),12000)}catch(e2){$("#cvs").disabled=false;cvState("المكالمة ما اتفتحتش — جرّب تاني بعد شوية.");console.log(e1,e2)}}}
 async function endCall(){if(gl){try{gl.end()}catch(e){}gl=null}if(conv){try{await conv.endSession()}catch(e){}conv=null}if(simli){try{await simli.stop()}catch(e){}simli=null}$("#cv").classList.remove("avt")}
 function closeCall(){endCall();$("#cv").classList.remove("on");muted=false;$("#cvm").textContent="🔇 كتم"}
 $("#cvs").onclick=startCall;$("#cve").onclick=endCall;
