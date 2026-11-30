@@ -3,6 +3,7 @@
    No business figures are embedded in this public file: anything not served by an authenticated backend is shown as "غير متصل". */
 (function () {
   const TASKS = "https://corex.app.n8n.cloud/webhook/hq-nd6gRyhyMRCI-tasks";
+  const METRICS = "https://corex.app.n8n.cloud/webhook/cx01-metrics-review"; // CX-01 review: read-only Odoo, device-key gated
   const DECIDE_URL = "https://corex.app.n8n.cloud/webhook/hq-decide-web";
   const css = `
 #ccbtn{margin-inline-start:auto;background:linear-gradient(135deg,#4b1fa8,#7c4dff);color:#fff;border:0;border-radius:999px;padding:9px 16px;font:600 14px var(--display);cursor:pointer;box-shadow:0 6px 18px rgba(124,77,255,.35)}
@@ -47,7 +48,7 @@
   const box = document.createElement("div"); box.id = "ccx"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "مركز القيادة التنفيذي");
   box.innerHTML = `<div class="wrap"><header><div><div class="en">COREX EXECUTIVE COMMAND CENTER</div><h1>مركز القيادة التنفيذي</h1></div><span class="asof" id="ccasof"></span><button class="close" id="ccclose">رجوع للمكتب ✕</button></header>
 <nav id="ccnav"><button data-t="ov" class="on">نظرة عامة</button><button data-t="ap">الموافقات</button><button data-t="ag">الموظفين الافتراضيين</button><button data-t="rs">آخر النتايج</button><button data-t="br">الجسر الذكي</button></nav>
-<section data-s="ov" class="on"><div class="grid" id="cctiles"></div><p class="note">الأرقام المالية مش متوصلة لسه بمصدر موثّق في المقر، فبتظهر «غير متصل» بدل ما تظهر صفر. عدادات المهام والموافقات حقيقية من سجل HQ Tasks.</p></section>
+<section data-s="ov" class="on"><div class="grid" id="cctiles"></div><p class="note">أرقام أودو بتتقري مباشرة (قراءة بس) لشركة CoreX Solutions بالريال. لو الاتصال وقع الكارت بيكتب «غير متصل»، فالصفر معناه صفر فعلي. خط المبيعات توقّع مش إيراد. عدادات المهام حقيقية من سجل HQ Tasks.</p><p class="note" id="ccodoo"></p></section>
 <section data-s="ap"><div class="list" id="ccap"></div></section>
 <section data-s="ag"><div class="ag" id="ccag"></div></section>
 <section data-s="rs"><div class="list" id="ccrs"></div></section>
@@ -62,7 +63,13 @@
   async function load() {
     $c("#ccasof").textContent = "بيحمّل…";
     let rows = [];
-    try { const r = await fetch(TASKS); rows = await r.json(); if (!Array.isArray(rows)) rows = []; } catch (e) { rows = []; }
+    let M = null;
+    const [tr, mr] = await Promise.allSettled([fetch(TASKS).then(r => r.json()), fetch(METRICS).then(r => r.ok ? r.json() : null)]);
+    rows = tr.status === "fulfilled" && Array.isArray(tr.value) ? tr.value : [];
+    M = mr.status === "fulfilled" && mr.value && mr.value.kpis ? mr.value : null;
+    const K = M && M.kpis.status === "connected" ? M.kpis : null;
+    const PL = M && M.pipeline.status === "connected" ? M.pipeline : null;
+    const sar = n => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " ر.س";
     const now = Date.now();
     const open = rows.filter(t => ["new", "working", "approved"].includes(t.status));
     const waiting = rows.filter(t => t.status === "waiting");
@@ -70,12 +77,15 @@
     const stale = open.filter(t => now - new Date(t.updatedAt).getTime() > 1728e5);
     $c("#ccasof").textContent = rows.length ? "آخر تحديث: " + new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) + " — من آخر " + rows.length + " مهمة" : "مفيش اتصال بسجل المهام";
     $c("#cctiles").innerHTML =
-      tile("عقود جديدة موقّعة (هدف 100,000)", null, "na", "يتوصل بأودو — CX-01") +
+      tile("فواتير مرحّلة الشهر ده (قبل الضريبة)", K ? sar(K.invoiced_untaxed) : null, K ? "ok" : "na", K ? "حقيقي — أودو · " + M.period.from + " → " + M.period.to : "أودو غير متصل") +
+      tile("خط المبيعات المفتوح (توقّع مش إيراد)", PL ? sar(PL.expected_revenue_total) : null, PL ? "ok" : "na", PL ? "أودو CRM · " + PL.open_opportunities + " فرصة مفتوحة" : "أودو غير متصل") +
+      tile("عقود جديدة موقّعة (هدف 100,000)", null, "na", "لسه ما اتوصلش") +
       tile("كاش محصّل فعليًا", null, "na", "محتاج مطابقة بنكية") +
       tile("مهام مستنية موافقتك", rows.length ? waiting.length : null, "ok", "حقيقي — HQ Tasks") +
       tile("مهام مفتوحة", rows.length ? open.length : null, "ok", "حقيقي — HQ Tasks") +
       tile("خلصت آخر 24 ساعة", rows.length ? done24.length : null, "ok", "حقيقي — HQ Tasks") +
       tile("مهام واقفة +48 ساعة", rows.length ? stale.length : null, "ok", "حقيقي — HQ Tasks");
+    $c("#ccodoo").textContent = M ? "آخر تحديث من أودو: " + new Date(M.as_of).toLocaleString("ar-EG", { timeZone: "Asia/Riyadh", dateStyle: "medium", timeStyle: "short" }) + " — " + M.company + " — " + M.currency : "أودو: غير متصل دلوقتي";
     $c("#ccap").innerHTML = waiting.length ? waiting.map(t => `<div class="card"><h3>#${t.id} — ${esc(t.title)}</h3><p>${esc(String(t.report || t.details || "").slice(0, 900))}</p><div class="meta">${esc(NAME(t.assignee))} · ${esc(DEPT(t.assignee))}</div><div class="acts"><button class="ap" data-id="${t.id}" data-d="approve">موافق</button><button class="rj" data-id="${t.id}" data-d="reject">رفض</button></div></div>`).join("") : `<div class="empty">مفيش حاجة مستنية موافقتك دلوقتي.</div>`;
     const by = {};
     rows.forEach(t => { const a = t.assignee || "—"; (by[a] = by[a] || { o: 0, w: 0, d: 0, last: "" }); if (t.status === "done") by[a].d++; else if (t.status === "waiting") by[a].w++; else by[a].o++; if (t.updatedAt > by[a].last) by[a].last = t.updatedAt; });
