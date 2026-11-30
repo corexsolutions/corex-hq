@@ -6,7 +6,8 @@
   const TASKS = "https://corex.app.n8n.cloud/webhook/hq-nd6gRyhyMRCI-tasks";
   const METRICS = "https://corex.app.n8n.cloud/webhook/cx01-metrics-review";
   const REFRESH_MS = 60000;
-  const RUN_HOURS = [17, 19, 21, 23, 1, 3]; // Hossam orchestration (Riyadh, minute 17) — from the scheduled task config
+  const RUN_HOURS = [1, 3, 6, 9, 12, 15, 17, 19, 21, 23]; // Hossam orchestration 24/7 (Riyadh, minute 17) — policy 30/11
+  const WIN = { from: 17, to: 3 }; // owner approval window (Riyadh)
   const NAMES = { hamad: 'حسام', shahd: 'منى', nada: 'ندى', khaled: 'كريم', reem: 'ياسمين', yousef: 'شريف', noura: 'دينا', lina: 'رانيا', sara: 'سلمى', fahad: 'حازم', majed: 'باسم', abdullah: 'عادل', haya: 'هبة', dana: 'نهى', sultan: 'مدحت', tarek: 'هشام', jood: 'مروة', rakan: 'إسلام', lama: 'نورهان', badr: 'تامر', rahaf: 'شيماء', nayef: 'أشرف', nasser: 'جمال', waleed: 'أيمن', rima: 'إيمان', omar: 'عمر', ziad: 'زياد', chatgpt: 'ChatGPT', claude: 'Claude' };
   const ST = { new: 'جديدة', working: 'شغالين عليها', waiting: 'مستنية موافقتك', proposed: 'مقترح', approved: 'اتوافق عليها', rejected: 'اترفضت', done: 'خلصت' };
   const css = `
@@ -80,6 +81,9 @@
     const tasks = tr.status === "fulfilled" && Array.isArray(tr.value) ? tr.value : [];
     const M = mr.status === "fulfilled" ? mr.value : null;
     const out = [];
+    const hr = riyadh().getUTCHours(); const winOpen = hr >= WIN.from || hr < WIN.to;
+    const pend = tasks.filter(t => t.status === 'waiting').length;
+    out.push(`<div class="p s12" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;border-color:${winOpen ? '#7ee2b866' : '#d4af3766'}"><div><div class="lbl">حالة التشغيل</div><div class="mid">🟢 الشركة شغالة 24/7</div></div><div><div class="lbl">نافذة قرارات المالك (5 م – 3 الفجر)</div><div class="mid">${winOpen ? '🟢 مفتوحة — القرارات بتتعرض عليك' : '⏸️ مقفولة — القرارات متخزنة لحد 5 م'}</div></div><div><div class="lbl">قرارات مستنياك</div><div class="mid">${pend}</div></div><div style="flex:2;min-width:260px" class="note">الموظفين الافتراضيين والتحليل ومهام ChatGPT شغالين طول اليوم. أي إجراء حساس (فلوس، عملاء، عقود، أمان، نشر) بيستنى موافقتك. الطوارئ الحرجة بس بتوصلك برا النافذة (🚨).</div></div>`);
     // ---------- Financial intelligence ----------
     const T = M && M.december_target, S = M && M.signed_contracts;
     if (T && ok(S)) {
@@ -124,8 +128,8 @@ ${bars((T.weekly_plan || []).map(w => ({ l: 'أسبوع ' + w.week + ' (حتى '
     out.push(panel("s6", "🤖 عمليات الذكاء الاصطناعي — دورة المهام المشتركة", `سجل HQ Tasks · ${tasks.length} مهمة آخر 80`, tasks.length ? `<div class="stat">${['new', 'working', 'waiting', 'proposed', 'done', 'rejected'].map(s => `<div><b>${cnt(s)}</b><span class="lbl">${ST[s]}</span></div>`).join('')}</div>
 <div class="row" style="margin-top:12px"><div><div class="lbl">مهام من ChatGPT</div><div class="mid">${fromGPT.length}</div><div class="lbl">${fromGPT.filter(t => t.status === 'done').length} خلصت</div></div>
 <div><div class="lbl">Claude (منسّق حسام)</div><div class="mid">${tasks.filter(t => t.status === 'done').length} تقرير</div><div class="lbl">آخر تحديث: ${fmtT(byNow[0] && byNow[0].updatedAt)}</div></div>
-<div><div class="lbl">التشغيلة الجاية (حسب الجدول)</div><div class="mid" style="direction:ltr;text-align:end">${nr ? String(nr.getUTCHours()).padStart(2, '0') + ':17' : '—'}</div><div class="lbl">5م · 7م · 9م · 11م · 1ص · 3ص</div></div></div>
-<div class="note">ChatGPT بيبعت ويقرا لما حد يكلّمه — مش بيشتغل لوحده. التشغيل الذاتي عند منسّق حسام (Claude).</div>` : NA("سجل المهام مش متاح على الجهاز ده — افتح المقر من رابط تيليجرام."), tasks.length ? "ai" : null));
+<div><div class="lbl">التشغيلة الجاية (حسب الجدول)</div><div class="mid" style="direction:ltr;text-align:end">${nr ? String(nr.getUTCHours()).padStart(2, '0') + ':17' : '—'}</div><div class="lbl">24/7: 6ص · 9ص · 12ظ · 3م · 5م · 7م · 9م · 11م · 1ص · 3ص</div></div></div>
+<div class="note">ChatGPT بيبعت ويقرا لما حد يكلّمه — مش بيشتغل لوحده. التشغيل الذاتي 24/7 عند منسّق حسام (Claude).</div>` : NA("سجل المهام مش متاح على الجهاز ده — افتح المقر من رابط تيليجرام."), tasks.length ? "ai" : null));
     if (tasks.length) details.ai = { t: "توزيع المهام على الموظفين الافتراضيين", h: bars(Object.entries(tasks.reduce((m, t) => { const a = NAMES[t.assignee] || t.assignee || '—'; m[a] = (m[a] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]).map(([l, v]) => ({ l, v }))) };
     out.push(panel("s6", "🕒 الخط الزمني للتعاون (آخر النشاطات الحقيقية)", "من السجل", tasks.length ? `<div class="tl">${byNow.slice(0, 14).map(t => `<div><b>#${t.id} ${esc(String(t.title || '').slice(0, 70))}</b><span>${esc(t.source === 'chatgpt' ? 'ChatGPT ← ' : '')}${esc(NAMES[t.assignee] || t.assignee || '')} · ${esc(ST[t.status] || t.status)} · ${fmtT(t.updatedAt)}</span></div>`).join('')}</div>` : NA()));
     // ---------- Humans ----------
