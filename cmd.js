@@ -267,7 +267,7 @@ ${waiting ? `<textarea id="cxnote" placeholder="ملاحظة (اختياري)"><
       return Object.assign({}, p, { i: i + 1, ms, d, s, cur: p.from && t >= p.from && t <= p.to });
     });
     // "You are here": the latest phase whose planned window contains today (falls back to the first non-done phase)
-    const curs = ph.filter(p => p.cur); const here = curs.length ? curs[curs.length - 1] : ph.find(p => p.s !== "done");
+    const curs = ph.filter(p => p.cur).sort((a, b) => b.from.localeCompare(a.from) || a.i - b.i); const here = curs.length ? curs[0] : ph.find(p => p.s !== "done");
     return { ph, here, pct: tot ? dn / tot : null, dn, tot };
   }
   const PS = { done: ["منجزة", "ok"], active: ["نشطة", "warn"], blocked: ["متعطلة", "bad"], approval: ["مستنية موافقة", "warn"], upcoming: ["قادمة", "na"], verify: ["محتاج تحقق", "fc"], na: ["غير متاح", "na"] };
@@ -365,7 +365,7 @@ ${waiting ? `<textarea id="cxnote" placeholder="ملاحظة (اختياري)"><
     if (!TG || !ok(S)) return panel(compact ? "s4 gold" : "s5 gold", "🎯 محرك إنقاذ ديسمبر", "", NA());
     const ach = TG.active ? (TG.achieved || 0) : 0; const elapsed = TG.active ? Math.max(0, 31 - (TG.days_left || 0)) : 0;
     let pace = ["لم يبدأ — العدّ من 1/12", "na"];
-    if (TG.active) { const r = TG.plan_to_date ? ach / TG.plan_to_date : 1; pace = r >= 1.05 ? ["متقدم عن الخطة", "ok"] : r >= .95 ? ["على الخطة", "ok"] : r >= .7 ? ["متأخر عن الخطة", "warn"] : ["خطر حرج", "bad"]; }
+    if (TG.active && elapsed < 3) pace = ["بداية الشهر — بدري على التقييم", "fc"]; else if (TG.active) { const r = TG.plan_to_date ? ach / TG.plan_to_date : 1; pace = r >= 1.05 ? ["متقدم عن الخطة", "ok"] : r >= .95 ? ["على الخطة", "ok"] : r >= .7 ? ["متأخر عن الخطة", "warn"] : ["خطر حرج", "bad"]; }
     const daily = TG.active && elapsed ? ach / elapsed : null;
     const body = `<div class="row" style="align-items:center"><div style="flex:0 0 auto">${ring(TG.active ? ach / TG.target : 0, TG.active ? "من 100 ألف" : "يبدأ 1/12", compact ? 130 : 170)}</div>
 <div><div class="lbl">موقّع فعليًا</div><div class="mid">${TG.active ? sar(ach) : '<span class="na">يبدأ 1/12</span>'}</div><div class="lbl">الباقي</div><div class="mid">${sar(TG.remaining)}</div><span class="chip ${pace[1]}">${pace[0]}</span></div>
@@ -497,8 +497,8 @@ ${ok(PI) ? `<h2 style="margin:10px 0 6px;font:600 14px var(--display);color:#e8d
     const C = M && M.cash_collection, F = M && M.cash_flow, R = M && M.receivables, P = M && M.payables, E = M && M.expenses, Y = M && M.payroll, FC = M && M.cash_forecast, RK = (M && M.risks) || [];
     if (!M) return panel("s12", "💹 الحركة المالية والتدفق النقدي", "", NA());
     return panel("s12", "💹 الحركة المالية والتدفق النقدي", `أودو · الفترة ${esc(M.period && M.period.from)} → ${esc(M.period && M.period.to)}`, `<div class="row">
-<div><div class="lbl">قيمة العقود الموقّعة</div><div class="mid">${ok(M.signed_contracts) ? sar(M.signed_contracts.total_untaxed != null ? M.signed_contracts.total_untaxed : M.december_target && M.december_target.achieved) : sar(null)}</div><span class="chip ok">فعلي</span></div>
-<div><div class="lbl">إيراد مفوتر</div><div class="mid">${ok(M.invoiced_revenue) ? sar(M.invoiced_revenue.total_untaxed) : sar(null)}</div><span class="chip ok">محاسبي</span></div>
+<div><div class="lbl">قيمة العقود الموقّعة</div><div class="mid">${ok(M.signed_contracts) ? sar(M.signed_contracts.signed_contracts_untaxed) : sar(null)}</div><span class="chip ok">فعلي</span></div>
+<div><div class="lbl">إيراد مفوتر</div><div class="mid">${ok(M.kpis) ? sar(M.kpis.invoiced_untaxed) : sar(null)}</div><span class="chip ok">محاسبي</span></div>
 <div><div class="lbl">مدفوعات عملاء مسجّلة</div><div class="mid">${ok(C) ? sar(C.cash_collected) : sar(null)}</div><span class="chip warn">مسجّل — مش بنك</span></div>
 <div><div class="lbl">مدفوعات تحت التحصيل</div><div class="mid">${ok(C) ? sar(C.in_process_not_confirmed) : sar(null)}</div><span class="chip warn">غير مؤكد</span></div>
 <div><div class="lbl">كاش مطابق مع البنك</div><div class="mid na">غير متاح</div><span class="chip na">BANK-RECONCILED CASH UNAVAILABLE</span></div></div>
