@@ -83,7 +83,8 @@
       tile("فواتير مرحّلة الشهر ده (قبل الضريبة)", K ? sar(K.invoiced_untaxed) : null, K ? "ok" : "na", K ? "حقيقي — أودو · " + M.period.from + " → " + M.period.to : "أودو غير متصل") +
       tile("خط المبيعات المفتوح (توقّع مش إيراد)", PL ? sar(PL.expected_revenue_total) : null, PL ? "ok" : "na", PL ? "أودو CRM · " + PL.open_opportunities + " فرصة مفتوحة" : "أودو غير متصل") +
       tile("عقود موقّعة الشهر ده (قبل الضريبة)", SC ? sar(SC.signed_contracts_untaxed) : null, SC ? "ok" : "na", SC ? "أودو · " + SC.signed_contracts_count + " أمر بيع مؤكَّد · الهدف 100,000 في ديسمبر" : "أودو غير متصل") +
-      tile("كاش محصّل الشهر ده", CA ? sar(CA.cash_collected) : null, CA ? "ok" : "na", CA ? "مسجّل في أودو · " + CA.payments_count + " دفعة (مش كشف البنك)" : "أودو غير متصل") +
+      tile("مدفوعات مسجّلة في أودو الشهر ده", CA ? sar(CA.cash_collected) : null, CA ? "ok" : "na", CA ? CA.payments_count + " دفعة مدفوعة" + (CA.in_process_not_confirmed ? " · تحت التحصيل (مش مؤكد): " + sar(CA.in_process_not_confirmed) : "") : "أودو غير متصل") +
+      tile("كاش مطابق مع كشف البنك", CA && CA.bank_reconciled_cash != null ? sar(CA.bank_reconciled_cash) : null, "na", "غير متاح — مفيش كشوف بنك متسجلة في أودو") +
       tile("مستحق على العملاء", RC ? sar(RC.open_receivables) : null, RC ? "ok" : "na", RC ? "متأخر: " + sar(RC.overdue_receivables) + " · " + RC.overdue_count + " فاتورة" : "أودو غير متصل") +
       tile("مهام مستنية موافقتك", rows.length ? waiting.length : null, "ok", "حقيقي — HQ Tasks") +
       tile("مهام مفتوحة", rows.length ? open.length : null, "ok", "حقيقي — HQ Tasks") +
@@ -98,9 +99,9 @@
     const res = rows.filter(t => t.status === "done").slice(0, 12);
     $c("#ccrs").innerHTML = res.map(t => `<div class="card"><h3>#${t.id} — ${esc(t.title)}</h3><p>${esc(String(t.report || "").slice(0, 700))}</p><div class="meta">${esc(NAME(t.assignee))} · ${new Date(t.updatedAt).toLocaleString("ar-EG")}</div></div>`).join("") || `<div class="empty">مفيش نتايج.</div>`;
     const HL = M && M.integration_health ? M.integration_health.integrations : null;
-    const NM = { odoo_read_only_api: "أودو (قراءة بس)", cloudflare_bridge_worker: "بوابة Cloudflare", hq_tasks_registry: "سجل مهام المقر" };
+    const NM = { odoo_read_only_api: "أودو (قراءة بس)", cloudflare_bridge_worker: "بوابة Cloudflare", hq_tasks_registry: "سجل مهام المقر", bank_statement_feed: "كشوف البنك في أودو" };
     $c("#ccbr").innerHTML = `<div class="card"><h3>CX-13 CoreX Intelligence Bridge</h3><p>بيئة مراجعة. ChatGPT بيقرا بس: الموظفين، والمهام، والفواتير، وخط المبيعات، والعقود الموقّعة، والكاش المحصّل، والمستحقات، وحالة التكاملات. مفيش أي كتابة.</p><span class="ccchip ok">متصل — قراءة بس</span></div>` +
-      (HL ? HL.map(h => `<div class="card"><h3>${esc(NM[h.name] || h.name)}</h3><p>${h.status === "up" ? "شغال" : "واقف"}${h.last_task_update ? " · آخر تحديث مهمة: " + new Date(h.last_task_update).toLocaleTimeString("ar-EG", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit" }) : ""}</p><span class="ccchip ${h.status === "up" ? "ok" : "na"}">فحص حي</span></div>`).join("") : `<div class="card"><h3>حالة التكاملات</h3><p>غير متصل — الفحص ما رجعش.</p><span class="ccchip na">غير معروف</span></div>`);
+      (HL ? HL.map(h => `<div class="card"><h3>${esc(NM[h.name] || h.name)}</h3><p>${h.status === "up" ? "شغال" : h.status === "not_configured" ? "مش متضبط" : "واقف"}${h.last_task_update ? " · آخر تحديث مهمة: " + new Date(h.last_task_update).toLocaleTimeString("ar-EG", { timeZone: "Asia/Riyadh", hour: "2-digit", minute: "2-digit" }) : ""}</p><span class="ccchip ${h.status === "up" ? "ok" : "na"}">فحص حي</span></div>`).join("") : `<div class="card"><h3>حالة التكاملات</h3><p>غير متصل — الفحص ما رجعش.</p><span class="ccchip na">غير معروف</span></div>`);
   }
 
   $c("#ccap").addEventListener("click", async e => {
