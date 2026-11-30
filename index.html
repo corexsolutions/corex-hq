@@ -137,7 +137,7 @@ if(!HQK){if(document.body)hqLock();else document.addEventListener("DOMContentLoa
 <script src="glive.js?v=12"></script>
 <script>
 const MEDIA={};const IMG=n=>MEDIA[n]||(n[0]==="v"?n+".mp4":n+".jpg?v="+(typeof VER!=="undefined"?VER:"1"));
-const VER="20261130d";const VID=n=>IMG("v"+n)+"?v="+VER;
+const VER="20261130e";const VID=n=>IMG("v"+n)+"?v="+VER;
 function playV(v,src){v.classList.remove("on");v.onloadeddata=()=>{v.classList.add("on");v.play().catch(()=>{})};v.onerror=()=>v.classList.remove("on");v.src=src}
 const DEPTS=[
 {id:"owner",name:"مكتب المدير التنفيذي"},{id:"mgmt",name:"الإدارة العليا"},{id:"data",name:"تحليل البيانات والأمن السيبراني"},{id:"impl",name:"المشاريع والتنفيذ"},
@@ -149,7 +149,7 @@ const STAFF=[
 ["shahd","منى","مديرة المكتب — التقويم والمتابعات","mgmt",0,25,17],
 ["omar","عمر","محلّل البيانات — التقارير والداشبوردات والمؤشرات","data",0,16.3,36],
 ["khaled","كريم","مدير المبيعات","sales",1,30,17],["reem","هيا","الليدز وتسجيلها","sales",0,49,40],["noura","دينا","متابعة العملاء","sales",0,73,40],
-["lina","رانيا","مديرة التسويق","mkt",1,24,22],["sara","سلمى","المحتوى والسوشيال","mkt",0,45,47],["fahad","حازم","الإعلانات الممولة","mkt",0,69,41],["majed","باسم","السيو والموقع","mkt",0,87,45],
+["lina","رانيا","مديرة التسويق","mkt",1,21,22],["sara","سلمى","المحتوى والسوشيال","mkt",0,37,40],["fahad","حازم","الإعلانات الممولة","mkt",0,57,36],["majed","باسم","السيو والموقع","mkt",0,81,37],
 ["abdullah","عادل","المدير المالي","fin",1,22,26],["sultan","مدحت","التقارير والضريبة","fin",0,82,44],
 ["tarek","هشام","مدير المشاريع","impl",1,22,30],["rakan","إسلام","إعداد أودو","impl",0,66,44],
 ["badr","تامر","مدير الدعم الفني","sup",1,20,22],["rahaf","شيماء","التذاكر","sup",0,34,46],["rana","رنا","الرد على العملاء","sup",0,69,44],["jood","مروة","المتطلبات وBRD","impl",0,39,48],["adham","أدهم","التدريب والتوثيق","impl",0,86,50],["ziad","زياد","مسؤول الأمن السيبراني — حماية السيرفرات ومنع الاختراق","data",0,69.7,34],
