@@ -22,8 +22,8 @@
 #ccx .tile .k{font-size:13px;opacity:.75}
 #ccx .tile .v{font:700 30px var(--display);margin-top:6px}
 #ccx .tile .v.na{font-size:16px;opacity:.7}
-#ccx .chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin-top:8px;border:1px solid}
-#ccx .chip.ok{color:#7ee2b8;border-color:#7ee2b866}#ccx .chip.na{color:#f5c26b;border-color:#f5c26b66}#ccx .chip.mock{color:#ff9aa9;border-color:#ff9aa966}
+#ccx .ccchip{display:inline-block;background:transparent;font-size:11px;padding:2px 8px;border-radius:999px;margin-top:8px;border:1px solid}
+#ccx .ccchip.ok{color:#7ee2b8;border-color:#7ee2b866}#ccx .ccchip.na{color:#f5c26b;border-color:#f5c26b66}#ccx .ccchip.mock{color:#ff9aa9;border-color:#ff9aa966}
 #ccx section{display:none}#ccx section.on{display:block}
 #ccx .list{display:flex;flex-direction:column;gap:10px}
 #ccx .card{background:#ffffff0b;border:1px solid #ffffff1c;border-radius:14px;padding:14px}
@@ -57,7 +57,7 @@
   $c("#ccclose").onclick = () => box.classList.remove("on");
   $c("#ccnav").onclick = e => { const b = e.target.closest("button"); if (!b) return; box.querySelectorAll("#ccnav button").forEach(x => x.classList.toggle("on", x === b)); box.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.dataset.s === b.dataset.t)); };
 
-  const tile = (k, v, cls, chip) => `<div class="tile"><div class="k">${esc(k)}</div><div class="v ${v == null ? "na" : ""}">${v == null ? "غير متصل" : esc(v)}</div><span class="chip ${cls}">${esc(chip)}</span></div>`;
+  const tile = (k, v, cls, chip) => `<div class="tile"><div class="k">${esc(k)}</div><div class="v ${v == null ? "na" : ""}">${v == null ? "غير متصل" : esc(v)}</div><span class="ccchip ${cls}">${esc(chip)}</span></div>`;
 
   async function load() {
     $c("#ccasof").textContent = "بيحمّل…";
@@ -83,7 +83,7 @@
     $c("#ccag").innerHTML = ags.map(([id, s]) => { const tot = s.o + s.w + s.d || 1; return `<div class="card"><h3>${esc(NAME(id))}</h3><div class="meta">${esc(DEPT(id))}</div><p>مفتوحة ${s.o} · مستنية ${s.w} · خلصت ${s.d}</p><div class="bar"><i style="width:${Math.round(100 * s.d / tot)}%"></i></div><div class="meta">آخر حركة: ${s.last ? new Date(s.last).toLocaleString("ar-EG") : "—"}</div></div>`; }).join("") || `<div class="empty">مفيش بيانات.</div>`;
     const res = rows.filter(t => t.status === "done").slice(0, 12);
     $c("#ccrs").innerHTML = res.map(t => `<div class="card"><h3>#${t.id} — ${esc(t.title)}</h3><p>${esc(String(t.report || "").slice(0, 700))}</p><div class="meta">${esc(NAME(t.assignee))} · ${new Date(t.updatedAt).toLocaleString("ar-EG")}</div></div>`).join("") || `<div class="empty">مفيش نتايج.</div>`;
-    $c("#ccbr").innerHTML = `<div class="card"><h3>CX-13 CoreX Intelligence Bridge</h3><p>الحالة: بيئة مراجعة. ChatGPT بيقرا بس (حالة الموظفين الافتراضيين ونتايج المهام). المؤشرات المالية وخط المبيعات بيانات تجريبية لحد ما تتوصل.</p><span class="chip na">قيد المراجعة</span></div>`;
+    $c("#ccbr").innerHTML = `<div class="card"><h3>CX-13 CoreX Intelligence Bridge</h3><p>الحالة: بيئة مراجعة. ChatGPT بيقرا بس (حالة الموظفين الافتراضيين ونتايج المهام). المؤشرات المالية وخط المبيعات بيانات تجريبية لحد ما تتوصل.</p><span class="ccchip na">قيد المراجعة</span></div>`;
   }
 
   $c("#ccap").addEventListener("click", async e => {
