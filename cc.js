@@ -47,12 +47,12 @@
 
   const box = document.createElement("div"); box.id = "ccx"; box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "مركز القيادة التنفيذي");
   box.innerHTML = `<div class="wrap"><header><div><div class="en">COREX EXECUTIVE COMMAND CENTER</div><h1>مركز القيادة التنفيذي</h1></div><span class="asof" id="ccasof"></span><button class="close" id="ccclose">رجوع للمكتب ✕</button></header>
-<nav id="ccnav"><button data-t="ov" class="on">نظرة عامة</button><button data-t="ap">الموافقات</button><button data-t="ag">الموظفين الافتراضيين</button><button data-t="rs">آخر النتايج</button><button data-t="br">الجسر الذكي</button></nav>
+<nav id="ccnav"><button data-t="ov" class="on">نظرة عامة</button><button data-t="dec">خطة ديسمبر</button><button data-t="ap">الموافقات</button><button data-t="ag">الموظفين الافتراضيين</button><button data-t="rs">آخر النتايج</button><button data-t="br">الجسر الذكي</button></nav>
 <section data-s="ov" class="on"><div class="grid" id="cctiles"></div><p class="note">أرقام أودو بتتقري مباشرة (قراءة بس) لشركة CoreX Solutions بالريال. لو الاتصال وقع الكارت بيكتب «غير متصل»، فالصفر معناه صفر فعلي. خط المبيعات توقّع مش إيراد. عدادات المهام حقيقية من سجل HQ Tasks.</p><p class="note" id="ccodoo"></p></section>
 <section data-s="ap"><div class="list" id="ccap"></div></section>
 <section data-s="ag"><div class="ag" id="ccag"></div></section>
 <section data-s="rs"><div class="list" id="ccrs"></div></section>
-<section data-s="br"><div class="list" id="ccbr"></div></section></div>`;
+<section data-s="dec"><div class="list" id="ccdec"></div></section><section data-s="br"><div class="list" id="ccbr"></div></section></div>`;
   document.body.appendChild(box);
   const $c = s => box.querySelector(s);
   $c("#ccclose").onclick = () => box.classList.remove("on");
@@ -98,6 +98,11 @@
     $c("#ccag").innerHTML = ags.map(([id, s]) => { const tot = s.o + s.w + s.d || 1; return `<div class="card"><h3>${esc(NAME(id))}</h3><div class="meta">${esc(DEPT(id))}</div><p>مفتوحة ${s.o} · مستنية ${s.w} · خلصت ${s.d}</p><div class="bar"><i style="width:${Math.round(100 * s.d / tot)}%"></i></div><div class="meta">آخر حركة: ${s.last ? new Date(s.last).toLocaleString("ar-EG") : "—"}</div></div>`; }).join("") || `<div class="empty">مفيش بيانات.</div>`;
     const res = rows.filter(t => t.status === "done").slice(0, 12);
     $c("#ccrs").innerHTML = res.map(t => `<div class="card"><h3>#${t.id} — ${esc(t.title)}</h3><p>${esc(String(t.report || "").slice(0, 700))}</p><div class="meta">${esc(NAME(t.assignee))} · ${new Date(t.updatedAt).toLocaleString("ar-EG")}</div></div>`).join("") || `<div class="empty">مفيش نتايج.</div>`;
+    const DT = M && M.december_target ? M.december_target : null;
+    const TOP = PL && PL.top_opportunities ? PL.top_opportunities : [];
+    const pct = DT && DT.achieved != null ? Math.min(100, Math.round(DT.achieved / DT.target * 100)) : 0;
+    $c("#ccdec").innerHTML = (DT ? `<div class="card"><h3>هدف ديسمبر 2026: 100,000 ر.س عقود موقّعة إضافية (قبل الضريبة)</h3><p>${DT.active ? "المحقق من أودو: " + sar(DT.achieved) + " · الباقي: " + sar(DT.remaining) + " · فاضل " + DT.days_left + " يوم" : "الخطة بتبدأ 1 ديسمبر — العداد بيقرا العقود المؤكَّدة من أودو أول بأول."}</p><div style="height:10px;border-radius:6px;background:#ffffff1a;overflow:hidden"><div style="height:100%;width:${pct}%;background:#8b5cf6"></div></div><span class="ccchip ok">حقيقي — أوامر بيع مؤكَّدة في أودو</span></div>` : `<div class="card"><h3>هدف ديسمبر</h3><p>غير متصل</p><span class="ccchip na">أودو غير متصل</span></div>`) +
+      `<div class="card"><h3>أكبر الفرص المفتوحة (توقّع مش إيراد)</h3>${TOP.length ? TOP.map(o => `<p>${esc(o.name)} — ${sar(o.expected_revenue)} · ${esc(o.stage || "")} · ${esc(o.salesperson || "بدون مندوب")}${o.next_activity ? " · نشاط " + esc(o.next_activity) : " · ⚠️ مفيش نشاط جاي"}</p>`).join("") : "<p>غير متصل</p>"}<span class="ccchip na">قرارات الإرسال والتجديد عند أحمد</span></div>`;
     const HL = M && M.integration_health ? M.integration_health.integrations : null;
     const NM = { odoo_read_only_api: "أودو (قراءة بس)", cloudflare_bridge_worker: "بوابة Cloudflare", hq_tasks_registry: "سجل مهام المقر", bank_statement_feed: "كشوف البنك في أودو" };
     $c("#ccbr").innerHTML = `<div class="card"><h3>CX-13 CoreX Intelligence Bridge</h3><p>بيئة مراجعة. ChatGPT بيقرا بس: الموظفين، والمهام، والفواتير، وخط المبيعات، والعقود الموقّعة، والكاش المحصّل، والمستحقات، وحالة التكاملات. مفيش أي كتابة.</p><span class="ccchip ok">متصل — قراءة بس</span></div>` +
