@@ -82,11 +82,11 @@ camon:'<svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 
 dots:'<svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0-2-2 2 2 0 0 0 2 2zm0 2a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm0 6a2 2 0 1 0 2 2 2 2 0 0 0-2-2z"/></svg>'};
 const LK=LivekitClient,$=i=>document.getElementById(i),H=new URLSearchParams(location.hash.slice(1));let U=H.get('u'),T=H.get('t'),INV='';
 const ENTER='https://corex.app.n8n.cloud/webhook/cx295-room-enter';let HQK='';try{HQK=new URLSearchParams(location.search).get('k')||localStorage.getItem('hqk')||''}catch(e){}
-async function prepare(){const J=$('jerr');J.style.color='#9aa0a6';const t0=Date.now();for(let i=0;i<40;i++){let r={};try{r=await fetch(ENTER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:HQK})}).then(x=>x.json())}catch(e){}
+async function prepare(){const J=$('jerr');J.style.color='#9aa0a6';const t0=Date.now();for(let i=0;i<70;i++){let r={};try{r=await fetch(ENTER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:HQK})}).then(x=>x.json())}catch(e){}
   if(r.state==='ready'){U=r.url;T=r.host;if(r.staff)INV=location.origin+location.pathname+'#u='+encodeURIComponent(r.url)+'&t='+r.staff;J.textContent='';return true}
   if(r.state==='error'){J.style.color='';J.textContent=r.message||'تعذر تجهيز الغرفة';return false}
   if(!r.state){J.style.color='';J.textContent='الدخول من المقر متاح لمدير الاجتماع من جهازه المسجل فقط.';return false}
-  J.textContent='جاري تجهيز الغرفة والمساعدين… '+Math.round((Date.now()-t0)/1000)+' ث (أقل من دقيقة)';await new Promise(z=>setTimeout(z,6000))}J.style.color='';J.textContent='التجهيز اتأخر. جرب تاني.';return false}
+  J.textContent='جاري تجهيز الغرفة والمساعدين… '+Math.round((Date.now()-t0)/1000)+' ث (أقل من دقيقة)';await new Promise(z=>setTimeout(z,3000))}J.style.color='';J.textContent='التجهيز اتأخر. جرب تاني.';return false}
 const hands=new Set(),vids=new Map();let myHand=false;
 const SRC=LivekitClient.Track.Source;const camOf=p=>{const pub=[...p.videoTrackPublications.values()].find(x=>x.source===SRC.Camera&&x.track&&!x.isMuted);return pub?pub.track:null};
 function vidEl(id,tr){let o=vids.get(id);if(o&&o.tr===tr)return o.el;if(o){try{o.tr.detach(o.el)}catch(e){}o.el.remove()}const el=tr.attach();el.muted=true;el.playsInline=true;vids.set(id,{tr,el});return el}
