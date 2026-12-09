@@ -104,7 +104,7 @@ $('go').onclick=async()=>{if(!U||!T){$('jerr').textContent='الرابط ناق�
   .on(E.TrackUnsubscribed,(tr,pub)=>{tr.detach().forEach(e=>e.remove());if(pub&&pub.source==='screen_share')stage(null)}).on(E.LocalTrackUnpublished,pub=>{if(pub.source==='screen_share')stage(null)})
   .on(E.ParticipantConnected,draw).on(E.ParticipantDisconnected,draw).on(E.TrackMuted,draw).on(E.TrackUnmuted,draw).on(E.TrackPublished,draw).on(E.TrackUnpublished,draw).on(E.LocalTrackPublished,draw)
   .on(E.ActiveSpeakersChanged,l=>{sp=new Set(l.map(p=>p.identity));draw()})
-  .on(E.ParticipantPermissionsChanged,(prev,p)=>{if(p===room.localParticipant){const can=p.permissions&&p.permissions.canPublish;say(can?'مدير الاجتماع سمح لك بالكلام':'مدير الاجتماع كتم ميكروفونك');if(can)micOn(true);else{$('bmic').className='cb off';$('bmic').innerHTML=I.micoff}}draw()})
+  .on(E.ParticipantPermissionsChanged,(prev,p)=>{if(p===room.localParticipant){const can=p.permissions&&p.permissions.canPublish;say(can?'مدير الاجتماع سمح لك بالكلام':'مدير الاجتماع كتم ميكروفونك');if(!can){$('bmic').className='cb off';$('bmic').innerHTML=I.micoff}}draw()})
   .on(E.DataReceived,(buf,p,k,topic)=>{if(topic!=='cx.state'||!p||p.identity!=='manager')return;let m;try{m=JSON.parse(new TextDecoder().decode(buf))}catch(e){return}
    if(m.type==='state'){st=Object.assign(st,m);draw()}else if(m.type==='line'){const c=$('cap');c.innerHTML='';const d=document.createElement('div'),b=document.createElement('b');b.textContent=m.who+': ';d.appendChild(b);d.appendChild(document.createTextNode(m.text));c.appendChild(d)}
    else if(m.type==='dup')say('نفس الصوت واصل من جهازين ('+m.a+' و'+m.b+'). اقفل ميكروفون واحد منهم.',7000)
@@ -112,7 +112,7 @@ $('go').onclick=async()=>{if(!U||!T){$('jerr').textContent='الرابط ناق�
   .on(E.Disconnected,()=>{say(ended?'الاجتماع انتهى':'انقطع الاتصال',10000);$('cnt').textContent='غير متصل'});
   await room.connect(U,T);await room.startAudio();role=(room.localParticipant.attributes||{})['cx.role']||'guest';
   $('join').style.display='none';$('room').style.display='flex';if(innerWidth<760)$('room').classList.remove('pp'),$('bppl').classList.remove('on');if(role==='host'){$('bsum').style.display='';$('brec').style.display=''}
-  const hello=()=>send({cmd:'hello',name:$('nm').value.trim(),consent:$('cs').checked});hello();setTimeout(hello,2500);setTimeout(hello,7000);await micOn(true);draw();
+  const hello=()=>send({cmd:'hello',name:$('nm').value.trim(),consent:$('cs').checked});hello();setTimeout(hello,2500);setTimeout(hello,7000);$('bmic').className='cb off';$('bmic').innerHTML=I.micoff;draw();say('الميكروفون مقفول. دوس على زرار الميكروفون لما تحب تتكلم.',7000);
  }catch(e){$('go').disabled=false;$('jerr').textContent='تعذر الدخول: '+(e&&e.message||e)}};
 $('bmic').onclick=()=>micOn(!room.localParticipant.isMicrophoneEnabled);
 $('bshr').onclick=async()=>{const on=room.localParticipant.isScreenShareEnabled;try{await room.localParticipant.setScreenShareEnabled(!on);const pub=[...room.localParticipant.videoTrackPublications.values()].find(x=>x.source==='screen_share');stage(!on&&pub?pub.track:null,room.localParticipant);$('bshr').className='cb'+(!on&&pub?' on':'')}catch(e){say('مشاركة الشاشة مش متاحة على المتصفح ده أو اترفضت')}};
