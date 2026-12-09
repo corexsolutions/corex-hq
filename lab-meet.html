@@ -53,10 +53,11 @@ button{font-family:inherit}svg{width:22px;height:22px;fill:currentColor;display:
 #cform{display:flex;gap:6px;padding:10px}#cin{flex:1;min-width:0;padding:10px 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:14px}#csend{background:var(--blue);color:#202124;border:0;border-radius:20px;padding:0 14px;font-weight:600;cursor:pointer}
 .gb{position:relative}.gb.nw::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--red)}
 @media(max-width:760px){#chat{position:fixed;inset:48px 8px 100px 8px;width:auto;z-index:4}}
+#arc{text-align:right;max-height:46vh;overflow:auto;margin-top:10px}#arc .m{border-top:1px solid var(--line);padding:10px 2px;font-size:13px}#arc .m b{display:block;font-weight:500;font-size:14px}#arc .m small{color:var(--mu);display:block;margin:2px 0}#arc .m pre{white-space:pre-wrap;font:inherit;color:#d5d5d5;margin:6px 0 0;display:none}#arc .m.op pre{display:block}#arc a{color:var(--blue)}#arc .t{cursor:pointer;color:var(--blue)}
 </style></head><body>
 <div id="join"><img src="logo-white.png" alt="" onerror="this.remove()"><h2>اجتماعات كوراكس</h2><div style="color:var(--mu);font-size:13px">غرفة اجتماعات الإدارة — نسخة الاختبار</div>
 <input type="text" id="nm" placeholder="اسمك" maxlength="24"><label><input type="checkbox" id="cs"> موافق على تسجيل صوت الاجتماع لو الرئيس شغّل التسجيل</label>
-<button class="btn" id="go">انضم الآن</button><div id="jerr" style="color:var(--red);font-size:13px;margin-top:12px"></div></div>
+<button class="btn" id="go">انضم الآن</button><div id="jerr" style="color:var(--red);font-size:13px;margin-top:12px"></div><div id="arcl" style="display:none;margin-top:16px;font-size:13px;color:var(--blue);cursor:pointer">أرشيف الاجتماعات (المحاضر والتسجيلات)</div><div id="arc"></div></div>
 <div id="room" class="pp"><div id="top"><span id="clk"></span><span class="sep">|</span><span>اجتماع إدارة كوراكس</span><span class="sp"></span><span id="rec">● جارٍ التسجيل</span><span id="cnt"></span></div>
 <div id="mid"><div id="main"><div id="stage"></div><div id="grid"></div></div>
 <div id="people"><h3><span>المشاركون</span><b id="px">✕</b></h3><button id="addp">+ استدعاء موظف افتراضي</button><button id="invb" style="margin:0 16px 10px;align-self:flex-start;background:none;color:var(--blue);border:1px solid var(--line);border-radius:20px;padding:8px 16px;font-size:13px;cursor:pointer;display:none">نسخ رابط دعوة موظف</button><div id="plist"></div></div><div id="chat"><h3><span>المحادثة النصية</span><b id="cx">✕</b></h3><div id="clog"><div class="nt">الرسائل بتظهر للحاضرين في الاجتماع ده بس، وبتدخل في المحضر.</div></div><form id="cform"><input id="cin" maxlength="300" placeholder="اكتب رسالة للحاضرين" autocomplete="off"><button id="csend">إرسال</button></form></div></div>
@@ -153,5 +154,12 @@ $('bend').onclick=()=>{if(role==='host')sheet([['إنهاء الاجتماع ل�
 $('bppl').onclick=$('px').onclick=()=>{const on=$('room').classList.toggle('pp');$('bppl').classList.toggle('on',on);if(on){$('room').classList.remove('ch');$('bchat').classList.remove('on')}};
 $('bcc').onclick=()=>{$('bcc').classList.toggle('on',!$('room').classList.toggle('nocap'))};
 setInterval(()=>{$('clk').textContent=new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})},1000);
+if(HQK&&!T){const L=$('arcl');L.style.display='block';L.onclick=async()=>{const A=$('arc');A.textContent='جاري تحميل الأرشيف…';let r={};try{r=await fetch(ENTER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:HQK,op:'archive'})}).then(x=>x.json())}catch(e){}
+ if(r.state!=='archive'){A.textContent='الأرشيف متاح لمدير الاجتماع من جهازه المسجل فقط.';return}A.innerHTML='';if(!r.meetings.length){A.textContent='لسه مفيش اجتماعات في الأرشيف.';return}
+ for(const m of r.meetings){const d=document.createElement('div');d.className='m';const b=document.createElement('b');b.textContent='اجتماع '+(m.date||'')+(m.duration_min?' — '+m.duration_min+' دقيقة':'');d.appendChild(b);
+  const s1=document.createElement('small');s1.textContent='الحضور: '+(m.attendees||'—');d.appendChild(s1);const s2=document.createElement('small');s2.textContent=(m.decisions_final?'قرارات معتمدة: ':'قرارات تجريبية أو مسودة: ')+(m.decisions||'لا يوجد');d.appendChild(s2);
+  const t=document.createElement('span');t.className='t';t.textContent='المحضر ('+(m.minutes_status||'مسودة')+')';t.onclick=()=>d.classList.toggle('op');d.appendChild(t);
+  if(/^https:\/\/drive\.google\.com\//.test(m.recording_url||'')){d.appendChild(document.createTextNode(' · '));const a=document.createElement('a');a.href=m.recording_url;a.target='_blank';a.rel='noopener';a.textContent='التسجيل الصوتي';d.appendChild(a)}
+  const pre=document.createElement('pre');pre.textContent=m.minutes||'لا يوجد محضر';d.appendChild(pre);A.appendChild(d)}}}
 if(H.get('n'))$('nm').value=H.get('n');if(!T&&HQK){$('nm').style.display='none';document.querySelector('#join div').textContent='غرفة اجتماعات الإدارة'}
 </script></body></html>
