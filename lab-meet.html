@@ -45,18 +45,26 @@ button{font-family:inherit}svg{width:22px;height:22px;fill:currentColor;display:
 #sheet div{padding:12px;border-radius:8px;cursor:pointer;font-size:14px}#sheet div:hover{background:var(--card)}#sheet .x{color:var(--mu);text-align:center}
 #msg{position:fixed;bottom:96px;right:20px;background:#3c4043;padding:10px 16px;border-radius:8px;font-size:13px;display:none;z-index:6;box-shadow:0 4px 14px #0008}
 @media(max-width:760px){#grid{--tw:44vw}#people{position:fixed;inset:48px 8px 84px 8px;width:auto;z-index:4}#room.sh #main{flex-direction:column}#room.sh #grid{flex:0 0 auto;flex-direction:row;overflow:auto;--tw:120px}#bar .side.r span{font-size:10px}.cb{width:42px;height:42px}#ctr{gap:6px;padding:6px 8px}}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}.tile .nm,.tile .mo,.tile .wave,.tile .hd{z-index:1}
+.tile .hd{position:absolute;top:8px;right:8px;font-size:20px;display:none;background:#202124cc;border-radius:50%;width:30px;height:30px;place-items:center}.tile.hand .hd{display:grid}
+#chat{width:320px;background:var(--pan);border-radius:12px;display:none;flex-direction:column;overflow:hidden}#room.ch #chat{display:flex}
+#chat h3{margin:0;padding:16px;font-weight:500;font-size:17px;display:flex;justify-content:space-between}#chat h3 b{cursor:pointer;font-weight:400}
+#clog{flex:1;overflow:auto;padding:0 14px;font-size:14px}#clog div{margin:0 0 10px;word-break:break-word}#clog b{display:block;color:var(--blue);font-weight:500;font-size:12.5px}#clog .nt{color:var(--mu);font-size:12px;text-align:center}
+#cform{display:flex;gap:6px;padding:10px}#cin{flex:1;min-width:0;padding:10px 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:14px}#csend{background:var(--blue);color:#202124;border:0;border-radius:20px;padding:0 14px;font-weight:600;cursor:pointer}
+.gb{position:relative}.gb.nw::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+@media(max-width:760px){#chat{position:fixed;inset:48px 8px 100px 8px;width:auto;z-index:4}}
 </style></head><body>
 <div id="join"><img src="logo-white.png" alt="" onerror="this.remove()"><h2>اجتماعات كوراكس</h2><div style="color:var(--mu);font-size:13px">غرفة اجتماعات الإدارة — نسخة الاختبار</div>
 <input type="text" id="nm" placeholder="اسمك" maxlength="24"><label><input type="checkbox" id="cs"> موافق على تسجيل صوت الاجتماع لو الرئيس شغّل التسجيل</label>
 <button class="btn" id="go">انضم الآن</button><div id="jerr" style="color:var(--red);font-size:13px;margin-top:12px"></div></div>
 <div id="room" class="pp"><div id="top"><span id="clk"></span><span class="sep">|</span><span>اجتماع إدارة كوراكس</span><span class="sp"></span><span id="rec">● جارٍ التسجيل</span><span id="cnt"></span></div>
 <div id="mid"><div id="main"><div id="stage"></div><div id="grid"></div></div>
-<div id="people"><h3><span>المشاركون</span><b id="px">✕</b></h3><button id="addp">+ استدعاء موظف افتراضي</button><button id="invb" style="margin:0 16px 10px;align-self:flex-start;background:none;color:var(--blue);border:1px solid var(--line);border-radius:20px;padding:8px 16px;font-size:13px;cursor:pointer;display:none">نسخ رابط دعوة موظف</button><div id="plist"></div></div></div>
+<div id="people"><h3><span>المشاركون</span><b id="px">✕</b></h3><button id="addp">+ استدعاء موظف افتراضي</button><button id="invb" style="margin:0 16px 10px;align-self:flex-start;background:none;color:var(--blue);border:1px solid var(--line);border-radius:20px;padding:8px 16px;font-size:13px;cursor:pointer;display:none">نسخ رابط دعوة موظف</button><div id="plist"></div></div><div id="chat"><h3><span>المحادثة النصية</span><b id="cx">✕</b></h3><div id="clog"><div class="nt">الرسائل بتظهر للحاضرين في الاجتماع ده بس، وبتدخل في المحضر.</div></div><form id="cform"><input id="cin" maxlength="300" placeholder="اكتب رسالة للحاضرين" autocomplete="off"><button id="csend">إرسال</button></form></div></div>
 <div id="cap"></div>
 <div id="bar"><div class="side r"><span id="left"></span></div><div id="ctr">
-<button class="cb" id="bmic" data-l="الميكروفون" title="الميكروفون"></button><button class="cb off" id="bcam" data-l="الكاميرا" title="الكاميرا غير مفعّلة في نسخة الاختبار" disabled></button><button class="cb" id="bshr" data-l="مشاركة الشاشة" title="مشاركة الشاشة"></button>
-<button class="cb" id="bsum" data-l="استدعاء موظف" title="استدعاء موظف افتراضي" style="display:none"></button><button class="cb" id="brec" data-l="تسجيل" title="تسجيل الاجتماع" style="display:none"></button><button class="cb end" id="bend" data-l="خروج" title="مغادرة"></button></div>
-<div class="side l"><button class="gb on" id="bcc" title="النص المكتوب"></button><button class="gb on" id="bppl" title="المشاركون"></button></div></div></div>
+<button class="cb" id="bmic" data-l="الميكروفون" title="الميكروفون"></button><button class="cb off" id="bcam" data-l="الكاميرا" title="الكاميرا"></button><button class="cb" id="bshr" data-l="مشاركة الشاشة" title="مشاركة الشاشة"></button>
+<button class="cb" id="bhand" data-l="رفع اليد" title="رفع اليد">✋</button><button class="cb" id="bsum" data-l="استدعاء موظف" title="استدعاء موظف افتراضي" style="display:none"></button><button class="cb" id="brec" data-l="تسجيل" title="تسجيل الاجتماع" style="display:none"></button><button class="cb end" id="bend" data-l="خروج" title="مغادرة"></button></div>
+<div class="side l"><button class="gb" id="bchat" title="المحادثة النصية"></button><button class="gb on" id="bcc" title="النص المكتوب"></button><button class="gb on" id="bppl" title="المشاركون"></button></div></div></div>
 <div id="sheet"></div><div id="msg"></div><div id="aud"></div>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js"></script>
 <script>
@@ -69,6 +77,7 @@ add:'<svg viewBox="0 0 24 24"><path d="M15 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-9-2V
 rec:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>',
 end:'<svg viewBox="0 0 24 24"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1a1 1 0 0 1-.56.9 11.4 11.4 0 0 0-2.67 1.85 1 1 0 0 1-1.4-.02L.29 13.08a1 1 0 0 1 0-1.41A16.94 16.94 0 0 1 12 7a16.94 16.94 0 0 1 11.71 4.67 1 1 0 0 1 0 1.41l-2.48 2.48a1 1 0 0 1-1.4.02 11.4 11.4 0 0 0-2.67-1.85 1 1 0 0 1-.56-.9v-3.1A15.1 15.1 0 0 0 12 9z"/></svg>',
 cc:'<svg viewBox="0 0 24 24"><path d="M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1zm7 0h-1.5v-.5h-2v3h2V13H18v1a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1z"/></svg>',
+camon:'<svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>',chat:'<svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 14H5.17L4 17.17V4h16z"/></svg>',
 dots:'<svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0-2-2 2 2 0 0 0 2 2zm0 2a2 2 0 1 0 2 2 2 2 0 0 0-2-2zm0 6a2 2 0 1 0 2 2 2 2 0 0 0-2-2z"/></svg>'};
 const LK=LivekitClient,$=i=>document.getElementById(i),H=new URLSearchParams(location.hash.slice(1));let U=H.get('u'),T=H.get('t'),INV='';
 const ENTER='https://corex.app.n8n.cloud/webhook/cx295-room-enter';let HQK='';try{HQK=new URLSearchParams(location.search).get('k')||localStorage.getItem('hqk')||''}catch(e){}
@@ -77,11 +86,16 @@ async function prepare(){const J=$('jerr');J.style.color='#9aa0a6';const t0=Date
   if(r.state==='error'){J.style.color='';J.textContent=r.message||'تعذر تجهيز الغرفة';return false}
   if(!r.state){J.style.color='';J.textContent='الدخول من المقر متاح لمدير الاجتماع من جهازه المسجل فقط.';return false}
   J.textContent='جاري تجهيز الغرفة والمساعدين… '+Math.round((Date.now()-t0)/1000)+' ث (بتاخد حوالي دقيقتين)';await new Promise(z=>setTimeout(z,6000))}J.style.color='';J.textContent='التجهيز اتأخر. جرب تاني.';return false}
+const hands=new Set(),vids=new Map();let myHand=false;
+const SRC=LivekitClient.Track.Source;const camOf=p=>{const pub=[...p.videoTrackPublications.values()].find(x=>x.source===SRC.Camera&&x.track&&!x.isMuted);return pub?pub.track:null};
+function vidEl(id,tr){let o=vids.get(id);if(o&&o.tr===tr)return o.el;if(o){try{o.tr.detach(o.el)}catch(e){}o.el.remove()}const el=tr.attach();el.muted=true;el.playsInline=true;vids.set(id,{tr,el});return el}
+const pub2=(topic,o)=>room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(o)),{reliable:true,topic});
+function chatLine(nm,tx){const l=$('clog'),d=document.createElement('div'),b=document.createElement('b');b.textContent=nm;d.appendChild(b);d.appendChild(document.createTextNode(tx));l.appendChild(d);l.scrollTop=l.scrollHeight;if(!$('room').classList.contains('ch'))$('bchat').classList.add('nw')}
 let room,role='guest',st={muted:[],summoned:[],hmuted:[],names:{},staff:{},rec:false},sp=new Set(),ended=false;
 const RL={host:'مدير الاجتماع',staff:'موظف',guest:'ضيف',assistant:'مساعد',virtual:'موظف افتراضي'};
 const SPEC={'ai-gpt':'الاستراتيجية وإدارة النقاش · نموذج OpenAI gpt-5.4-mini','ai-gemini':'تحليل البيانات والتدقيق · نموذج Google gemini-3.5-flash'};
 const PH={karim:'khaled'};
-$('bmic').innerHTML=I.mic;$('bcam').innerHTML=I.cam;$('bshr').innerHTML=I.shr;$('bsum').innerHTML=I.add;$('brec').innerHTML=I.rec;$('bend').innerHTML=I.end;$('bcc').innerHTML=I.cc;$('bppl').innerHTML=I.ppl;
+$('bmic').innerHTML=I.mic;$('bcam').innerHTML=I.cam;$('bshr').innerHTML=I.shr;$('bsum').innerHTML=I.add;$('brec').innerHTML=I.rec;$('bend').innerHTML=I.end;$('bcc').innerHTML=I.cc;$('bchat').innerHTML=I.chat;$('bppl').innerHTML=I.ppl;
 const say=(t,ms)=>{const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>m.style.display='none',ms||3500)};
 const send=o=>room.localParticipant.publishData(new TextEncoder().encode(JSON.stringify(o)),{reliable:true,topic:'cx.cmd'});
 const key=id=>id.startsWith('ai-')?id.slice(3):id.startsWith('vstaff-')?id.slice(7):id;
@@ -93,11 +107,11 @@ const ord=p=>{const r=(p.attributes||{})['cx.role'];return r==='host'?0:r==='ass
 function draw(){if(!room)return;const me=room.localParticipant,ps=[me,...room.remoteParticipants.values()].filter(p=>!/^(manager|recorder)/.test(p.identity)).sort((a,b)=>ord(a)-ord(b));
  const g=$('grid'),l=$('plist');g.innerHTML='';l.innerHTML='<div class="sect">في الاجتماع ('+ps.length+')</div>';
  for(const p of ps){const id=p.identity,r=(p.attributes||{})['cx.role']||'guest',nm=st.names[id]||p.name||id,off=isMuted(p),ph=photo(p),s=sym(id),you=p===me;
-  const d=document.createElement('div');d.className='tile'+(r==='virtual'?' vs':r==='assistant'?'':' hm')+(sp.has(id)?' sp':'')+(off?' off':'')+(st.thinking===key(id)&&isAI(id)&&!sp.has(id)?' th':'');
-  d.innerHTML='<span class="mo">'+I.micoff+'</span><span class="wave">•••</span><div class="av'+(s?' ai':'')+'"'+(ph?' style="background-image:url('+ph+')"':'')+'>'+(ph?'':(s||nm.trim()[0]||'؟'))+'</div><div class="nm"></div>';
-  d.querySelector('.nm').textContent=nm+(you?' (أنت)':'');g.appendChild(d);
+  const d=document.createElement('div');d.className='tile'+(r==='virtual'?' vs':r==='assistant'?'':' hm')+(sp.has(id)?' sp':'')+(off?' off':'')+(st.thinking===key(id)&&isAI(id)&&!sp.has(id)?' th':'')+(hands.has(id)?' hand':'');
+  d.innerHTML='<span class="mo">'+I.micoff+'</span><span class="wave">•••</span><span class="hd">✋</span><div class="av'+(s?' ai':'')+'"'+(ph?' style="background-image:url('+ph+')"':'')+'>'+(ph?'':(s||nm.trim()[0]||'؟'))+'</div><div class="nm"></div>';
+  d.querySelector('.nm').textContent=nm+(you?' (أنت)':'');const ct=isAI(id)?null:camOf(p);if(ct){const ve=vidEl(id,ct);ve.style.transform=you?'scaleX(-1)':'';d.insertBefore(ve,d.firstChild)}else if(vids.has(id)){const o=vids.get(id);try{o.tr.detach(o.el)}catch(e){}o.el.remove();vids.delete(id)}g.appendChild(d);
   const w=document.createElement('div');w.className='row';w.innerHTML='<div class="pa'+(s?' ai':'')+'"'+(ph?' style="background-image:url('+ph+')"':'')+'>'+(ph?'':(s||nm.trim()[0]||'؟'))+'</div><div class="pn"><span></span><small></small></div><div class="ic'+(sp.has(id)?' on':'')+'">'+(off?I.micoff:I.mic)+'</div>'+(role==='host'&&!you?'<div class="ic mn">'+I.dots+'</div>':'');
-  w.querySelector('.pn span').textContent=nm+(you?' (أنت)':'');w.querySelector('small').textContent=SPEC[id]||RL[r]||'';const mn=w.querySelector('.mn');if(mn)mn.onclick=()=>menu(p,nm,off);l.appendChild(w)}
+  w.querySelector('.pn span').textContent=(hands.has(id)?'✋ ':'')+nm+(you?' (أنت)':'');w.querySelector('small').textContent=SPEC[id]||RL[r]||'';const mn=w.querySelector('.mn');if(mn)mn.onclick=()=>menu(p,nm,off);l.appendChild(w)}
  $('rec').style.display=st.rec?'inline':'none';$('cnt').textContent='👥 '+ps.length;$('left').textContent=(st.left_s!=null?'باقي '+Math.ceil(st.left_s/60)+' د':'')+(st.voice_left!=null?' • صوت الموظفين (ElevenLabs): باقي '+st.voice_left+' حرف من 1200':'');$('brec').className='cb'+(st.rec?' off':'');$('addp').style.display=role==='host'?'block':'none';$('invb').style.display=role==='host'&&INV?'block':'none'}
 function sheet(items){const s=$('sheet');s.innerHTML='';for(const [t,f] of items){const d=document.createElement('div');d.textContent=t;d.onclick=()=>{s.style.display='none';f&&f()};s.appendChild(d)}const x=document.createElement('div');x.className='x';x.textContent='إغلاق';x.onclick=()=>s.style.display='none';s.appendChild(x);s.style.display='block'}
 function menu(p,nm,off){const id=p.identity,ai=isAI(id);const it=[[off?'السماح لـ'+nm+' بالكلام':'كتم ميكروفون '+nm,()=>send(ai?{cmd:off?'unmute':'mute',who:key(id)}:{cmd:off?'hunmute':'hmute',who:id})]];
@@ -107,12 +121,15 @@ function stage(tr,p){const s=$('stage');s.innerHTML='';if(!tr){$('room').classLi
 function summon(){sheet(Object.entries(st.staff||{}).filter(([k])=>!st.summoned.includes(k)).map(([k,v])=>['استدعاء '+v,()=>{send({cmd:'summon',who:k});say('جاري استدعاء '+v.split(' — ')[0])}]))}
 $('go').onclick=async()=>{$('go').disabled=true;if(!U||!T){if(!HQK){$('go').disabled=false;$('jerr').textContent='الرابط ناقص أو منتهي. اطلب رابط جديد.';return}if(!(await prepare())){$('go').disabled=false;return}}
  try{room=new LK.Room({audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});const E=LK.RoomEvent;
-  room.on(E.TrackSubscribed,(tr,pub,p)=>{if(tr.kind==='audio'){const a=tr.attach();$('aud').appendChild(a)}else if(tr.kind==='video')stage(tr,p);draw()})
-  .on(E.TrackUnsubscribed,(tr,pub)=>{tr.detach().forEach(e=>e.remove());if(tr.kind==='video')stage(null)}).on(E.LocalTrackUnpublished,pub=>{if(pub.kind==='video'){stage(null);$('bshr').className='cb'}})
-  .on(E.ParticipantConnected,draw).on(E.ParticipantDisconnected,draw).on(E.TrackMuted,draw).on(E.TrackUnmuted,draw).on(E.TrackPublished,draw).on(E.TrackUnpublished,draw).on(E.LocalTrackPublished,draw)
+  room.on(E.TrackSubscribed,(tr,pub,p)=>{if(tr.kind==='audio'){const a=tr.attach();$('aud').appendChild(a)}else if(tr.kind==='video'&&pub.source===SRC.ScreenShare)stage(tr,p);draw()})
+  .on(E.TrackUnsubscribed,(tr,pub,p)=>{tr.detach().forEach(e=>e.remove());if(tr.kind==='video'){if(pub.source===SRC.ScreenShare)stage(null);else vids.delete(p.identity)}draw()}).on(E.LocalTrackUnpublished,pub=>{if(pub.source===SRC.ScreenShare){stage(null);$('bshr').className='cb'}draw()})
+  .on(E.ParticipantConnected,()=>{if(myHand)pub2('cx.hand',{on:true});draw()}).on(E.ParticipantDisconnected,p=>{hands.delete(p.identity);draw()}).on(E.TrackMuted,draw).on(E.TrackUnmuted,draw).on(E.TrackPublished,draw).on(E.TrackUnpublished,draw).on(E.LocalTrackPublished,draw)
   .on(E.ActiveSpeakersChanged,l=>{sp=new Set(l.map(p=>p.identity));draw()})
   .on(E.ParticipantPermissionsChanged,(prev,p)=>{if(p===room.localParticipant){const can=p.permissions&&p.permissions.canPublish;say(can?'مدير الاجتماع سمح لك بالكلام':'مدير الاجتماع كتم ميكروفونك');if(!can){$('bmic').className='cb off';$('bmic').innerHTML=I.micoff}}draw()})
-  .on(E.DataReceived,(buf,p,k,topic)=>{if(topic!=='cx.state'||!p||p.identity!=='manager')return;let m;try{m=JSON.parse(new TextDecoder().decode(buf))}catch(e){return}
+  .on(E.DataReceived,(buf,p,k,topic)=>{if(!p)return;let m;try{m=JSON.parse(new TextDecoder().decode(buf))}catch(e){return}const pn=st.names[p.identity]||p.name||'مشارك';
+   if(topic==='cx.hand'&&!isAI(p.identity)){if(m.on){if(!hands.has(p.identity))say('✋ '+pn+' رافع إيده',5000);hands.add(p.identity)}else hands.delete(p.identity);draw();return}
+   if(topic==='cx.chat'&&!isAI(p.identity)){const tx=String(m.text||'').slice(0,300);if(tx)chatLine(pn,tx);return}
+   if(topic!=='cx.state'||p.identity!=='manager')return;
    if(m.type==='state'){st=Object.assign(st,m);draw()}else if(m.type==='line'){const c=$('cap');c.innerHTML='';const d=document.createElement('div'),b=document.createElement('b');b.textContent=m.who+': ';d.appendChild(b);d.appendChild(document.createTextNode(m.text));c.appendChild(d)}
    else if(m.type==='dup')say('نفس الصوت واصل من جهازين ('+m.a+' و'+m.b+'). اقفل ميكروفون واحد منهم.',7000)
    else if(m.type==='rec_refused')say('التسجيل اترفض: لسه فيه حاضرين ما وافقوش ('+(m.missing||[]).join('، ')+')',6000);else if(m.type==='ended'){ended=true;say('الاجتماع انتهى',8000)}})
@@ -122,13 +139,18 @@ $('go').onclick=async()=>{$('go').disabled=true;if(!U||!T){if(!HQK){$('go').disa
   const hello=()=>send({cmd:'hello',name:$('nm').value.trim(),consent:$('cs').checked});hello();setTimeout(hello,2500);setTimeout(hello,7000);$('bmic').className='cb off';$('bmic').innerHTML=I.micoff;draw();say('الميكروفون مقفول. دوس على زرار الميكروفون لما تحب تتكلم.',7000);
  }catch(e){$('go').disabled=false;$('jerr').textContent='تعذر الدخول: '+(e&&e.message||e)}};
 $('bmic').onclick=()=>micOn(!room.localParticipant.isMicrophoneEnabled);
-$('bshr').onclick=async()=>{const lp=room.localParticipant,on=lp.isScreenShareEnabled;if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){say('مشاركة الشاشة مش متاحة على المتصفح ده (استخدم كروم على الكمبيوتر)',6000);return}try{say(on?'جاري إيقاف المشاركة':'اختار الشاشة أو النافذة من نافذة المتصفح اللي هتظهر',5000);let pub=await lp.setScreenShareEnabled(!on,{audio:false});if(!on){pub=pub||[...lp.trackPublications.values()].find(x=>x.kind==='video');if(pub&&pub.track){stage(pub.track,lp);$('bshr').className='cb on';say('بتشارك شاشتك دلوقتي. دوس نفس الزرار للإيقاف.',5000)}else say('المشاركة ما بدأتش',5000)}else{stage(null);$('bshr').className='cb'}}catch(e){say('المشاركة اترفضت أو اتلغت: '+(e&&e.message||e),6000)}};
+$('bshr').onclick=async()=>{const lp=room.localParticipant,on=lp.isScreenShareEnabled;if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){say('مشاركة الشاشة مش متاحة على المتصفح ده (استخدم كروم على الكمبيوتر)',6000);return}try{say(on?'جاري إيقاف المشاركة':'اختار الشاشة أو النافذة من نافذة المتصفح اللي هتظهر',5000);let pub=await lp.setScreenShareEnabled(!on,{audio:false});if(!on){pub=pub||[...lp.trackPublications.values()].find(x=>x.source===SRC.ScreenShare);if(pub&&pub.track){stage(pub.track,lp);$('bshr').className='cb on';say('بتشارك شاشتك دلوقتي. دوس نفس الزرار للإيقاف.',5000)}else say('المشاركة ما بدأتش',5000)}else{stage(null);$('bshr').className='cb'}}catch(e){say('المشاركة اترفضت أو اتلغت: '+(e&&e.message||e),6000)}};
+$('bcam').onclick=async()=>{const lp=room.localParticipant,on=lp.isCameraEnabled;try{await lp.setCameraEnabled(!on,{resolution:{width:640,height:360,frameRate:15}})}catch(e){say('الكاميرا اترفضت من المتصفح أو مش موجودة',5000)}const en=lp.isCameraEnabled;$('bcam').className='cb'+(en?'':' off');$('bcam').innerHTML=en?I.camon:I.cam;draw()};
+$('bhand').onclick=()=>{myHand=!myHand;const id=room.localParticipant.identity;myHand?hands.add(id):hands.delete(id);pub2('cx.hand',{on:myHand});$('bhand').className='cb'+(myHand?' on':'');draw()};
+const chatT=on=>{const r=$('room');r.classList.toggle('ch',on);$('bchat').classList.toggle('on',on);if(on){$('bchat').classList.remove('nw');r.classList.remove('pp');$('bppl').classList.remove('on');$('cin').focus()}};
+$('bchat').onclick=()=>chatT(!$('room').classList.contains('ch'));$('cx').onclick=()=>chatT(false);
+$('cform').onsubmit=e=>{e.preventDefault();const tx=$('cin').value.trim().slice(0,300);if(!tx||!room)return;pub2('cx.chat',{text:tx});chatLine('أنت',tx);$('cin').value=''};
 $('bsum').onclick=summon;$('addp').onclick=summon;
 function invite(){if(!INV){say('رابط الدعوة متاح لمدير الاجتماع لما يدخل من المقر');return}navigator.clipboard.writeText(INV).then(()=>say('اتنسخ رابط دعوة الموظف. صالح لمدة الاجتماع ده بس.',5000),()=>prompt('انسخ رابط الدعوة',INV))}
 $('invb').onclick=invite;
 $('brec').onclick=()=>send({cmd:'rec',on:!st.rec});
 $('bend').onclick=()=>{if(role==='host')sheet([['إنهاء الاجتماع للجميع',()=>{ended=true;send({cmd:'end'});send({cmd:'end'});setTimeout(()=>room.disconnect(),900)}],['مغادرتي أنا فقط',()=>room.disconnect()]]);else room.disconnect()};
-$('bppl').onclick=$('px').onclick=()=>{$('bppl').classList.toggle('on',$('room').classList.toggle('pp'))};
+$('bppl').onclick=$('px').onclick=()=>{const on=$('room').classList.toggle('pp');$('bppl').classList.toggle('on',on);if(on){$('room').classList.remove('ch');$('bchat').classList.remove('on')}};
 $('bcc').onclick=()=>{$('bcc').classList.toggle('on',!$('room').classList.toggle('nocap'))};
 setInterval(()=>{$('clk').textContent=new Date().toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})},1000);
 if(H.get('n'))$('nm').value=H.get('n');if(!T&&HQK){$('nm').style.display='none';document.querySelector('#join div').textContent='غرفة اجتماعات الإدارة'}
