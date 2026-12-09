@@ -1,14 +1,14 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
 <title>اجتماعات كوراكس</title>
 <style>
-:root{--bg:#202124;--card:#3c4043;--pan:#2d2e31;--line:#5f6368;--tx:#e8eaed;--mu:#9aa0a6;--red:#ea4335;--blue:#8ab4f8;--pu:#6b3fa0;--go:#d4af37}
+:root{--bg:#150B1D;--card:#3A2450;--pan:#22122E;--line:#5A4470;--tx:#F6F2FA;--mu:#B9A9CC;--red:#ea4335;--blue:#C9B6E4;--acc:#8E6BA8;--pu:#6b3fa0;--go:#d4af37}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:"Google Sans",Roboto,"Segoe UI",Tahoma,system-ui,sans-serif;overflow:hidden}
 button{font-family:inherit}svg{width:22px;height:22px;fill:currentColor;display:block}
 #join{max-width:400px;margin:10vh auto;padding:26px;background:var(--pan);border-radius:16px;text-align:center}
-#join img{height:46px;margin-bottom:10px}#join h2{margin:0 0 4px;font-weight:500}
+#join img{height:84px;margin-bottom:12px;border-radius:14px;background:#fff;object-fit:cover;width:210px}#top img{height:30px;width:74px;object-fit:cover;border-radius:7px;background:#fff}body{background:radial-gradient(1200px 700px at 80% -10%,#2C1938 0,#150B1D 60%)}#join h2{margin:0 0 4px;font-weight:500}
 #join input[type=text]{width:100%;padding:13px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:16px;margin:14px 0 6px}
 #join label{display:block;color:var(--mu);font-size:13px;margin:8px 0 14px;text-align:right}
-.btn{background:var(--blue);color:#202124;border:0;border-radius:24px;padding:12px 28px;font-size:15px;font-weight:600;cursor:pointer}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:24px;padding:12px 28px;font-size:15px;font-weight:600;cursor:pointer}
 #room{display:none;height:100%;flex-direction:column}
 #top{height:48px;padding:0 16px;display:flex;align-items:center;gap:10px;font-size:14px}#top .sep{color:var(--line)}#top .sp{flex:1}
 #rec{display:none;color:var(--red);font-weight:600;font-size:13px}#cnt{background:var(--card);border-radius:16px;padding:4px 10px;font-size:13px}
@@ -19,17 +19,17 @@ button{font-family:inherit}svg{width:22px;height:22px;fill:currentColor;display:
 #grid{flex:1;display:flex;flex-wrap:wrap;gap:12px;align-content:center;justify-content:center;overflow:auto;--tw:230px}
 #room.sh #stage{display:block}#room.sh #grid{flex:0 0 190px;flex-direction:column;flex-wrap:nowrap;justify-content:flex-start;align-content:stretch;--tw:100%}
 .tile{width:var(--tw);aspect-ratio:16/10;background:linear-gradient(160deg,#5b3a8c,#3a2560);border:3px solid transparent;border-radius:12px;position:relative;display:grid;place-items:center;flex:0 0 auto}
-.tile.vs{background:linear-gradient(160deg,#4a4a52,#2f2f35)}.tile.hm{background:linear-gradient(160deg,#3f4a5c,#283040)}
+.tile.vs{background:linear-gradient(160deg,#3a2450,#22122e)}.tile.hm{background:linear-gradient(160deg,#4a2f66,#2C1938)}
 .tile.sp{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
 .av{width:36%;aspect-ratio:1;border-radius:50%;background:#1a73e8 center/cover no-repeat;display:grid;place-items:center;font-size:26px;font-weight:600;color:#fff;border:2px solid #fff3}
 .av.ai{background:radial-gradient(circle at 35% 30%,#9d7be0,#4b2c8a);font-size:30px}
 .tile .nm{position:absolute;bottom:8px;right:12px;left:12px;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000}
 .tile .nm small{color:#d5d5d5;font-weight:400;margin-inline-start:6px}
-.tile .mo{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:#202124cc;display:none;place-items:center}.tile .mo svg{width:15px;height:15px}.tile.off .mo{display:grid;color:#fff;background:var(--red)}
-.tile .wave{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:var(--blue);display:none;place-items:center;color:#202124;font-size:13px}.tile.sp .wave{display:grid}.tile.th .wave{display:grid;background:#fbbc04;animation:pl 1s infinite}@keyframes pl{50%{opacity:.4}}.tile.sp .mo{display:none}
+.tile .mo{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:#150B1Dcc;display:none;place-items:center}.tile .mo svg{width:15px;height:15px}.tile.off .mo{display:grid;color:#fff;background:var(--red)}
+.tile .wave{position:absolute;top:8px;left:8px;width:26px;height:26px;border-radius:50%;background:var(--blue);display:none;place-items:center;color:#150B1D;font-size:13px}.tile.sp .wave{display:grid}.tile.th .wave{display:grid;background:#fbbc04;animation:pl 1s infinite}@keyframes pl{50%{opacity:.4}}.tile.sp .mo{display:none}
 #people{width:320px;background:var(--pan);border-radius:12px;display:none;flex-direction:column;overflow:hidden}#room.pp #people{display:flex}
 #people h3{margin:0;padding:16px;font-weight:500;font-size:17px;display:flex;justify-content:space-between}#people h3 b{cursor:pointer;font-weight:400}
-#addp{margin:0 16px 10px;align-self:flex-start;background:#394457;color:var(--blue);border:0;border-radius:20px;padding:9px 16px;font-size:14px;cursor:pointer;display:none}
+#addp{margin:0 16px 10px;align-self:flex-start;background:#3A2450;color:var(--blue);border:0;border-radius:20px;padding:9px 16px;font-size:14px;cursor:pointer;display:none}
 #plist{flex:1;overflow:auto;padding:0 8px 8px}.sect{color:var(--mu);font-size:12px;padding:8px}
 .row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px}.row .pa{width:34px;height:34px;border-radius:50%;background:#1a73e8 center/cover;display:grid;place-items:center;font-size:14px;flex:0 0 auto}
 .row .pa.ai{background:radial-gradient(circle at 35% 30%,#9d7be0,#4b2c8a)}.row .pn{flex:1;min-width:0;font-size:14px}.row .pn small{display:block;color:var(--mu);font-size:11.5px}
@@ -37,28 +37,28 @@ button{font-family:inherit}svg{width:22px;height:22px;fill:currentColor;display:
 #cap{min-height:26px;max-height:64px;overflow:auto;padding:4px 18px;font-size:14px;text-align:center;color:#fff}#cap div{background:#000a;display:inline-block;padding:3px 10px;border-radius:6px;margin:2px 0}#cap b{color:var(--blue);font-weight:500}#room.nocap #cap{display:none}
 #bar{height:76px;display:flex;align-items:center;padding:0 16px calc(env(safe-area-inset-bottom));gap:8px}
 #bar .side{flex:1;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mu)}#bar .side.l{justify-content:flex-end}
-#ctr{display:flex;gap:10px;background:#2a2b2e;padding:8px 12px;border-radius:40px}
-.cb{width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--tx);display:grid;place-items:center;cursor:pointer}.cb.off{background:#f9dedc;color:#8c1d18}.cb.on{background:var(--blue);color:#202124}.cb[disabled]{opacity:.45;cursor:default}
-.cb.end{width:66px;border-radius:24px;background:var(--red);color:#fff}.gb{background:none;border:0;color:var(--tx);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.gb.on{background:#394457;color:var(--blue)}
+#ctr{display:flex;gap:10px;background:#22122E;padding:8px 12px;border-radius:40px}
+.cb{width:46px;height:46px;border-radius:50%;border:0;background:var(--card);color:var(--tx);display:grid;place-items:center;cursor:pointer}.cb.off{background:#f9dedc;color:#8c1d18}.cb.on{background:var(--blue);color:#150B1D}.cb[disabled]{opacity:.45;cursor:default}
+.cb.end{width:66px;border-radius:24px;background:var(--red);color:#fff}.gb{background:none;border:0;color:var(--tx);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.gb.on{background:#3A2450;color:var(--blue)}
 .cb{position:relative}.cb::after{content:attr(data-l);position:absolute;top:50px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mu);white-space:nowrap}#bar{height:92px;align-items:flex-start;padding-top:6px}#ctr{padding-bottom:22px}
 #sheet{display:none;position:fixed;z-index:5;left:50%;bottom:90px;transform:translateX(-50%);width:min(360px,94vw);max-height:60vh;overflow:auto;background:var(--pan);border-radius:12px;padding:6px;box-shadow:0 8px 30px #000a}
 #sheet div{padding:12px;border-radius:8px;cursor:pointer;font-size:14px}#sheet div:hover{background:var(--card)}#sheet .x{color:var(--mu);text-align:center}
-#msg{position:fixed;bottom:96px;right:20px;background:#3c4043;padding:10px 16px;border-radius:8px;font-size:13px;display:none;z-index:6;box-shadow:0 4px 14px #0008}
+#msg{position:fixed;bottom:96px;right:20px;background:var(--card);padding:10px 16px;border-radius:8px;font-size:13px;display:none;z-index:6;box-shadow:0 4px 14px #0008}
 @media(max-width:760px){#grid{--tw:44vw}#people{position:fixed;inset:48px 8px 84px 8px;width:auto;z-index:4}#room.sh #main{flex-direction:column}#room.sh #grid{flex:0 0 auto;flex-direction:row;overflow:auto;--tw:120px}#bar .side.r span{font-size:10px}.cb{width:42px;height:42px}#ctr{gap:6px;padding:6px 8px}}
 .tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}.tile .nm,.tile .mo,.tile .wave,.tile .hd{z-index:1}
-.tile .hd{position:absolute;top:8px;right:8px;font-size:20px;display:none;background:#202124cc;border-radius:50%;width:30px;height:30px;place-items:center}.tile.hand .hd{display:grid}
+.tile .hd{position:absolute;top:8px;right:8px;font-size:20px;display:none;background:#150B1Dcc;border-radius:50%;width:30px;height:30px;place-items:center}.tile.hand .hd{display:grid}
 #chat{width:320px;background:var(--pan);border-radius:12px;display:none;flex-direction:column;overflow:hidden}#room.ch #chat{display:flex}
 #chat h3{margin:0;padding:16px;font-weight:500;font-size:17px;display:flex;justify-content:space-between}#chat h3 b{cursor:pointer;font-weight:400}
 #clog{flex:1;overflow:auto;padding:0 14px;font-size:14px}#clog div{margin:0 0 10px;word-break:break-word}#clog b{display:block;color:var(--blue);font-weight:500;font-size:12.5px}#clog .nt{color:var(--mu);font-size:12px;text-align:center}
-#cform{display:flex;gap:6px;padding:10px}#cin{flex:1;min-width:0;padding:10px 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:14px}#csend{background:var(--blue);color:#202124;border:0;border-radius:20px;padding:0 14px;font-weight:600;cursor:pointer}
+#cform{display:flex;gap:6px;padding:10px}#cin{flex:1;min-width:0;padding:10px 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--tx);font-size:14px}#csend{background:var(--acc);color:#fff;border:0;border-radius:20px;padding:0 14px;font-weight:600;cursor:pointer}
 .gb{position:relative}.gb.nw::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--red)}
 @media(max-width:760px){#chat{position:fixed;inset:48px 8px 100px 8px;width:auto;z-index:4}}
 #arc{text-align:right;max-height:46vh;overflow:auto;margin-top:10px}#arc .m{border-top:1px solid var(--line);padding:10px 2px;font-size:13px}#arc .m b{display:block;font-weight:500;font-size:14px}#arc .m small{color:var(--mu);display:block;margin:2px 0}#arc .m pre{white-space:pre-wrap;font:inherit;color:#d5d5d5;margin:6px 0 0;display:none}#arc .m.op pre{display:block}#arc a{color:var(--blue)}#arc .t{cursor:pointer;color:var(--blue)}
 </style></head><body>
-<div id="join"><img src="logo-white.png" alt="" onerror="this.remove()"><h2>اجتماعات كوراكس</h2><div style="color:var(--mu);font-size:13px">غرفة اجتماعات الإدارة — نسخة الاختبار</div>
+<div id="join"><img src="brand-logo.png" alt="CoreX Solutions" onerror="this.remove()"><h2>اجتماعات كوراكس</h2><div style="color:var(--mu);font-size:13px">غرفة اجتماعات الإدارة — نسخة الاختبار</div>
 <input type="text" id="nm" placeholder="اسمك" maxlength="24"><label><input type="checkbox" id="cs"> موافق على تسجيل صوت الاجتماع لو الرئيس شغّل التسجيل</label>
 <button class="btn" id="go">انضم الآن</button><div id="jerr" style="color:var(--red);font-size:13px;margin-top:12px"></div><div id="arcl" style="display:none;margin-top:16px;font-size:13px;color:var(--blue);cursor:pointer">أرشيف الاجتماعات (المحاضر والتسجيلات)</div><div id="arc"></div></div>
-<div id="room" class="pp"><div id="top"><span id="clk"></span><span class="sep">|</span><span>اجتماع إدارة كوراكس</span><span class="sp"></span><span id="rec">● جارٍ التسجيل</span><span id="cnt"></span></div>
+<div id="room" class="pp"><div id="top"><img src="brand-logo.png" alt="CoreX Solutions" onerror="this.remove()"><span id="clk"></span><span class="sep">|</span><span>اجتماع إدارة كوراكس</span><span class="sp"></span><span id="rec">● جارٍ التسجيل</span><span id="cnt"></span></div>
 <div id="mid"><div id="main"><div id="stage"></div><div id="grid"></div></div>
 <div id="people"><h3><span>المشاركون</span><b id="px">✕</b></h3><button id="addp">+ استدعاء موظف افتراضي</button><button id="invb" style="margin:0 16px 10px;align-self:flex-start;background:none;color:var(--blue);border:1px solid var(--line);border-radius:20px;padding:8px 16px;font-size:13px;cursor:pointer;display:none">نسخ رابط دعوة موظف</button><div id="plist"></div></div><div id="chat"><h3><span>المحادثة النصية</span><b id="cx">✕</b></h3><div id="clog"><div class="nt">الرسائل بتظهر للحاضرين في الاجتماع ده بس، وبتدخل في المحضر.</div></div><form id="cform"><input id="cin" maxlength="300" placeholder="اكتب رسالة للحاضرين" autocomplete="off"><button id="csend">إرسال</button></form></div></div>
 <div id="cap"></div>
@@ -86,7 +86,7 @@ async function prepare(){const J=$('jerr');J.style.color='#9aa0a6';const t0=Date
   if(r.state==='ready'){U=r.url;T=r.host;if(r.staff)INV=location.origin+location.pathname+'#u='+encodeURIComponent(r.url)+'&t='+r.staff;J.textContent='';return true}
   if(r.state==='error'){J.style.color='';J.textContent=r.message||'تعذر تجهيز الغرفة';return false}
   if(!r.state){J.style.color='';J.textContent='الدخول من المقر متاح لمدير الاجتماع من جهازه المسجل فقط.';return false}
-  J.textContent='جاري تجهيز الغرفة والمساعدين… '+Math.round((Date.now()-t0)/1000)+' ث (بتاخد حوالي دقيقتين)';await new Promise(z=>setTimeout(z,6000))}J.style.color='';J.textContent='التجهيز اتأخر. جرب تاني.';return false}
+  J.textContent='جاري تجهيز الغرفة والمساعدين… '+Math.round((Date.now()-t0)/1000)+' ث (أقل من دقيقة)';await new Promise(z=>setTimeout(z,6000))}J.style.color='';J.textContent='التجهيز اتأخر. جرب تاني.';return false}
 const hands=new Set(),vids=new Map();let myHand=false;
 const SRC=LivekitClient.Track.Source;const camOf=p=>{const pub=[...p.videoTrackPublications.values()].find(x=>x.source===SRC.Camera&&x.track&&!x.isMuted);return pub?pub.track:null};
 function vidEl(id,tr){let o=vids.get(id);if(o&&o.tr===tr)return o.el;if(o){try{o.tr.detach(o.el)}catch(e){}o.el.remove()}const el=tr.attach();el.muted=true;el.playsInline=true;vids.set(id,{tr,el});return el}
