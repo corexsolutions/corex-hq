@@ -86,7 +86,7 @@ const send=o=>room.localParticipant.publishData(new TextEncoder().encode(JSON.st
 const key=id=>id.startsWith('ai-')?id.slice(3):id.startsWith('vstaff-')?id.slice(7):id;
 const isAI=id=>id.startsWith('ai-')||id.startsWith('vstaff-');
 function isMuted(p){const id=p.identity;if(isAI(id))return st.muted.includes(key(id));if(st.hmuted.includes(id))return true;const pub=[...p.audioTrackPublications.values()][0];return !pub||pub.isMuted}
-function photo(p){const id=p.identity;if(id==='host-ahmed')return 'owner_photo.jpg';if(id.startsWith('vstaff-')){const k=key(id);return 'av/'+(PH[k]||k)+'.jpg'}return ''}
+function photo(p){const id=p.identity;if(id==='host-ahmed')return 'ahmed-meet.jpg';if(id.startsWith('vstaff-')){const k=key(id);return 'av/'+(PH[k]||k)+'.jpg'}return ''}
 const sym=id=>id==='ai-gpt'?'✦':id==='ai-gemini'?'◆':'';
 const ord=p=>{const r=(p.attributes||{})['cx.role'];return r==='host'?0:r==='assistant'?1:r==='virtual'?2:3};
 function draw(){if(!room)return;const me=room.localParticipant,ps=[me,...room.remoteParticipants.values()].filter(p=>!/^(manager|recorder)/.test(p.identity)).sort((a,b)=>ord(a)-ord(b));
