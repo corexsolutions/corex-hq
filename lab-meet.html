@@ -9,6 +9,8 @@
 .btn{background:var(--pu);color:#fff;border:0;border-radius:24px;padding:12px 22px;font-size:16px;cursor:pointer}
 #room{display:none;height:100%;flex-direction:column}#top{padding:8px 14px;font-size:13px;color:var(--mu);display:flex;justify-content:space-between;gap:8px}
 #rec{color:var(--red);display:none;font-weight:700}
+#stage{display:none;flex:3;min-height:0;background:#000;position:relative}#stage video{width:100%;height:100%;object-fit:contain}#stage span{position:absolute;top:6px;right:10px;font-size:12px;background:#000a;padding:2px 8px;border-radius:8px}
+#room.sh #stage{display:block}#room.sh #grid{flex:0 0 auto;flex-wrap:nowrap;justify-content:flex-start;--tw:104px}
 #grid{flex:1;display:flex;flex-wrap:wrap;gap:10px;align-content:center;justify-content:center;padding:10px;overflow:auto}
 .tile{width:var(--tw);background:var(--card);border:2px solid transparent;border-radius:12px;padding:10px 6px 8px;text-align:center;position:relative;cursor:default}
 .tile.sp{border-color:var(--go);box-shadow:0 0 14px #d4af3766}.tile.host-can{cursor:pointer}
@@ -27,8 +29,8 @@
 <div id="join"><h2 style="margin:0 0 6px">اجتماعات كوراكس</h2><div style="color:var(--mu);font-size:13px">نسخة المعمل — مدير الاجتماع المركزي</div>
 <input type="text" id="nm" placeholder="اسمك" maxlength="24"><label><input type="checkbox" id="cs"> موافق على تسجيل صوت الاجتماع التجريبي لو الرئيس شغّل التسجيل</label>
 <button class="btn" id="go">ادخل الاجتماع</button><div id="jerr" style="color:var(--red);font-size:13px;margin-top:10px"></div></div>
-<div id="room"><div id="top"><span id="info">جاري الاتصال…</span><span id="rec">● تسجيل</span></div><div id="grid"></div><div id="cap"></div>
-<div id="bar"><button id="bmic" title="الميكروفون">🎙</button><button id="bsum" title="استدعاء موظف افتراضي" style="display:none">👥</button><button id="brec" title="تسجيل" style="display:none">⏺</button><button id="bend" class="end" title="خروج">⏻</button></div></div>
+<div id="room"><div id="top"><span id="info">جاري الاتصال…</span><span id="rec">● تسجيل</span></div><div id="stage"></div><div id="grid"></div><div id="cap"></div>
+<div id="bar"><button id="bmic" title="الميكروفون">🎙</button><button id="bshr" title="مشاركة الشاشة">🖥</button><button id="bsum" title="استدعاء موظف افتراضي" style="display:none">👥</button><button id="brec" title="تسجيل" style="display:none">⏺</button><button id="bend" class="end" title="خروج">⏻</button></div></div>
 <div id="sheet"></div><div id="msg"></div><div id="aud"></div>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.js"></script>
 <script>
@@ -53,7 +55,7 @@ function tileMenu(p,nm,off){const id=p.identity,ai=id.startsWith('ai-')||id.star
 async function micOn(on){try{await room.localParticipant.setMicrophoneEnabled(on)}catch(e){say('الميكروفون مقفول من الرئيس أو من المتصفح')}$('bmic').className=room.localParticipant.isMicrophoneEnabled?'':'off';draw()}
 $('go').onclick=async()=>{if(!U||!T){$('jerr').textContent='الرابط ناقص أو منتهي. اطلب رابط جديد.';return}$('go').disabled=true;
  try{room=new LK.Room({audioCaptureDefaults:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});const E=LK.RoomEvent;
-  room.on(E.TrackSubscribed,(tr,pub,p)=>{if(tr.kind==='audio'){const a=tr.attach();a.dataset.id=p.identity;$('aud').appendChild(a)}draw()}).on(E.TrackUnsubscribed,tr=>tr.detach().forEach(e=>e.remove()))
+  room.on(E.TrackSubscribed,(tr,pub,p)=>{if(tr.kind==='audio'){const a=tr.attach();a.dataset.id=p.identity;$('aud').appendChild(a)}else if(pub.source==='screen_share')stage(tr,p);draw()}).on(E.TrackUnsubscribed,(tr,pub)=>{tr.detach().forEach(e=>e.remove());if(pub&&pub.source==='screen_share')stage(null)}).on(E.LocalTrackUnpublished,pub=>{if(pub.source==='screen_share')stage(null)})
   .on(E.ParticipantConnected,draw).on(E.ParticipantDisconnected,draw).on(E.TrackMuted,draw).on(E.TrackUnmuted,draw).on(E.TrackPublished,draw).on(E.TrackUnpublished,draw).on(E.LocalTrackPublished,draw)
   .on(E.ActiveSpeakersChanged,l=>{sp=new Set(l.map(p=>p.identity));draw()})
   .on(E.ParticipantPermissionsChanged,(prev,p)=>{if(p===room.localParticipant){const can=p.permissions&&p.permissions.canPublish;say(can?'الرئيس سمح لك بالكلام':'الرئيس كتم ميكروفونك');if(can)micOn(true);else $('bmic').className='off'}draw()})
@@ -66,6 +68,8 @@ $('go').onclick=async()=>{if(!U||!T){$('jerr').textContent='الرابط ناق�
   const hello=()=>send({cmd:'hello',name:$('nm').value.trim(),consent:$('cs').checked});hello();setTimeout(hello,2500);setTimeout(hello,7000);await micOn(true);draw();
  }catch(e){$('go').disabled=false;$('jerr').textContent='تعذر الدخول: '+(e&&e.message||e)}};
 $('bmic').onclick=()=>micOn(!room.localParticipant.isMicrophoneEnabled);
+function stage(tr,p){const s=$('stage');s.innerHTML='';if(!tr){$('room').classList.remove('sh');return}const v=tr.attach();v.muted=true;s.appendChild(v);const l=document.createElement('span');l.textContent='شاشة '+(st.names[p.identity]||p.name||'');s.appendChild(l);$('room').classList.add('sh')}
+$('bshr').onclick=async()=>{const on=room.localParticipant.isScreenShareEnabled;try{await room.localParticipant.setScreenShareEnabled(!on);const pub=[...room.localParticipant.videoTrackPublications.values()].find(x=>x.source==='screen_share');stage(!on&&pub?pub.track:null,room.localParticipant)}catch(e){say('مشاركة الشاشة مش متاحة على المتصفح ده أو اترفضت')}};
 $('bsum').onclick=()=>sheet(Object.entries(st.staff||{}).filter(([k])=>!st.summoned.includes(k)).map(([k,v])=>['استدعاء '+v,()=>{send({cmd:'summon',who:k});say('جاري استدعاء '+v.split(' — ')[0])}]));
 $('brec').onclick=()=>send({cmd:'rec',on:!st.rec});
 $('bend').onclick=()=>{if(role==='host')sheet([['إنهاء الاجتماع للجميع',()=>{send({cmd:'end'});setTimeout(()=>room.disconnect(),800)}],['خروجي أنا بس',()=>room.disconnect()]]);else room.disconnect()};
