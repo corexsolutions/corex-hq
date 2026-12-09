@@ -79,7 +79,7 @@ async function prepare(){const J=$('jerr');J.style.color='#9aa0a6';const t0=Date
   J.textContent='جاري تجهيز الغرفة والمساعدين… '+Math.round((Date.now()-t0)/1000)+' ث (بتاخد حوالي دقيقتين)';await new Promise(z=>setTimeout(z,6000))}J.style.color='';J.textContent='التجهيز اتأخر. جرب تاني.';return false}
 let room,role='guest',st={muted:[],summoned:[],hmuted:[],names:{},staff:{},rec:false},sp=new Set(),ended=false;
 const RL={host:'مدير الاجتماع',staff:'موظف',guest:'ضيف',assistant:'مساعد',virtual:'موظف افتراضي'};
-const SPEC={'ai-gpt':'الاستراتيجية وإدارة النقاش','ai-gemini':'تحليل البيانات والتدقيق'};
+const SPEC={'ai-gpt':'الاستراتيجية وإدارة النقاش · نموذج OpenAI gpt-5.4-mini','ai-gemini':'تحليل البيانات والتدقيق · نموذج Google gemini-3.5-flash'};
 const PH={karim:'khaled'};
 $('bmic').innerHTML=I.mic;$('bcam').innerHTML=I.cam;$('bshr').innerHTML=I.shr;$('bsum').innerHTML=I.add;$('brec').innerHTML=I.rec;$('bend').innerHTML=I.end;$('bcc').innerHTML=I.cc;$('bppl').innerHTML=I.ppl;
 const say=(t,ms)=>{const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>m.style.display='none',ms||3500)};
