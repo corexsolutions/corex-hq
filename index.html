@@ -318,13 +318,13 @@ function renderLog(){const ol=$("#log");if(!tasks.length){ol.innerHTML=`<li clas
 function all(){deriveLive();doors();chips();renderRoom();renderLog()}
 async function load(){try{const r=await fetch(API,{cache:"no-store"});if(!r.ok)throw 0;const rows=await r.json();const list=Array.isArray(rows)?rows:(rows.data||[]);if(!list.some(x=>x&&x.id!=null)){hqLock();return}
  tasks=list.filter(x=>x&&x.id!=null).map(x=>({id:x.id,title:x.title||"",to:x.assignee||"",status:x.status||"new",report:x.report||"",createdAt:x.createdAt,updatedAt:x.updatedAt})).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
- all();$("#conn").textContent="متصل — بيتحدث كل 10 دقايق • آخر تحديث "+new Date().toLocaleTimeString("ar-EG-u-nu-latn",{hour:"2-digit",minute:"2-digit"})}
+ all();$("#conn").textContent="متصل — بيتحدث مرتين في اليوم (اعمل تحديث للصفحة لآخر البيانات) • آخر تحديث "+new Date().toLocaleTimeString("ar-EG-u-nu-latn",{hour:"2-digit",minute:"2-digit"})}
  catch(e){$("#conn").textContent="مش قادر أتصل بالمقر دلوقتي، هحاول تاني تلقائي."}}
 $("#compose").addEventListener("submit",async e=>{e.preventDefault();const title=$("#tt").value.trim(),to=$("#to").value;if(!title)return;$("#send").disabled=true;
  try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:title.slice(0,120),details:title,assignee:to})});if(!r.ok)throw 0;
   $("#tt").value="";$("#hint").textContent="وصلت المهمة ✅ هتتنفذ في أقرب تشغيلة، والتقرير هيوصلك على تيليجرام.";setTimeout(load,1500)}
  catch(err){$("#hint").textContent="الإرسال ما نجحش، جرّب كمان شوية."}$("#send").disabled=false});
-all();load();setInterval(()=>{if(!document.hidden)load()},600000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+all();load();setInterval(()=>{if(!document.hidden)load()},43200000);
 const h=location.hash.slice(1);if(DEPTS.some(d=>d.id===h))openRoom(h);
 const CALL=new URLSearchParams(location.search).get("call");
 if(CALL&&STAFF.some(p=>p.id===CALL)){const p=STAFF.find(x=>x.id===CALL);if(cur!==p.dept)openRoom(p.dept);setTimeout(()=>callP(CALL),1200)}
