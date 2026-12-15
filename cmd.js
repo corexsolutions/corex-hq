@@ -8,7 +8,7 @@
   const TASKS = "https://corex.app.n8n.cloud/webhook/hq-nd6gRyhyMRCI-tasks";
   const METRICS = "https://corex.app.n8n.cloud/webhook/cx01-metrics-review";
   const DECIDE = "https://corex.app.n8n.cloud/webhook/hq-decide-web";
-  const REFRESH_MS = 60000, ROTATE_MS = 45000, IDLE_MS = 120000;
+  const REFRESH_MS = 600000, ROTATE_MS = 45000, IDLE_MS = 120000;
   const RUN_HOURS = [1, 3, 6, 9, 12, 15, 17, 19, 21, 23]; // Hossam orchestration (Riyadh, minute 17) — 24/7 policy 30/11
   const WIN = { from: 17, to: 3 };
   const G = (n) => { try { return eval(n); } catch (e) { return undefined; } }; // page globals (const STAFF / DEPTS / HQK)
