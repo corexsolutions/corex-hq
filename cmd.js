@@ -21,6 +21,8 @@
   // Real employees ↔ departments (from the CoreX team roster). Matched against Odoo activity users by name.
   const HUMANS = { sales: /مرشد|morshed|وسام|wesam|wessam|أسماء|اسماء|asmaa/i, impl: /محمود|mahmoud|عمرو|amr|مصطفى|mostafa|ماجي|magy/i, mgmt: /أحمد شوقي|ahmed shaw|ahmed moh/i };
   const ST = { new: "جديدة", working: "قيد التنفيذ", waiting: "مستنية قرارك", proposed: "توصية", approved: "اتوافق عليها", rejected: "مرفوضة", done: "منجزة" };
+  const isDecision = (t) => (t.status === "waiting" || t.status === "proposed") && t.needs_approval === true;
+  const parseOpts = (t) => { try { const o = typeof t.options === "string" ? JSON.parse(t.options) : t.options; return Array.isArray(o) ? o.filter(x => x && x.label) : []; } catch (e) { return []; } };
   const SRC = { chatgpt: "ChatGPT", claude: "Claude", "hq-site": "المالك (المقر)", hamad: "حسام" };
 
   /* ---------- Strategic plan: phases & milestones. Progress = done milestones ÷ defined milestones (weight 1 each).
@@ -204,17 +206,17 @@
   function defHtml(k) { const d = DEF[k]; if (!d) return ""; return `<table><tr><th>المؤشر</th><td>${esc(d[0])}</td></tr><tr><th>التعريف</th><td>${esc(d[1])}</td></tr><tr><th>المصدر</th><td>${esc(d[2])}</td></tr><tr><th>الفترة</th><td>${esc(d[3])}</td></tr><tr><th>آخر تحديث</th><td>${fmtT(lastM && lastM.as_of)}</td></tr><tr><th>المسؤول</th><td>${esc(d[4])}</td></tr><tr><th>طريقة الحساب</th><td>${esc(d[5])}</td></tr><tr><th>درجة الموثوقية</th><td><span class="chip ${REL[d[6]] || "fc"}">${esc(d[6])}</span></td></tr></table>`; }
   $("cxmc").onclick = () => modal.classList.remove("on"); modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("on"); };
   function taskHtml(t) {
-    const waiting = t.status === "waiting";
+    const dec = isDecision(t), opts = parseOpts(t);
     return `<table><tr><th>رقم</th><td>#${t.id}</td></tr><tr><th>العنوان</th><td>${esc(t.title)}</td></tr><tr><th>القسم</th><td>${esc(DNAME(DEPT(t.assignee)) || "—")}</td></tr><tr><th>المسؤول</th><td>${esc(NAME(t.assignee))} (موظف افتراضي)</td></tr><tr><th>المصدر</th><td>${esc(SRC[t.source] || t.source || "—")}</td></tr><tr><th>الحالة / المرحلة</th><td>${esc(ST[t.status] || t.status)} · ${esc(stageOf(t).n)}</td></tr><tr><th>الإنشاء</th><td>${fmtT(t.createdAt)}</td></tr><tr><th>آخر تحديث</th><td>${fmtT(t.updatedAt)}</td></tr><tr><th>الموعد</th><td>${t.due ? esc(t.due) : "غير مسجّل"}</td></tr><tr><th>يحتاج موافقة</th><td>${t.needs_approval || waiting ? "نعم" : "لا"}${t.approval_note ? " — " + esc(t.approval_note) : ""}</td></tr></table>
 <h3 style="margin:12px 0 6px;font-size:15px">التفاصيل</h3><pre>${esc(t.details || "—")}</pre><h3 style="margin:12px 0 6px;font-size:15px">النتيجة والأدلة</h3><pre>${esc(t.report || "لسه مفيش نتيجة.")}</pre>
-${waiting ? `<textarea id="cxnote" placeholder="ملاحظة (اختياري)"></textarea><div class="acts"><button data-dec="approve" style="background:#2bb07a;color:#fff">موافق</button><button data-dec="reject" style="background:#c2334a;color:#fff">رفض</button><button data-dec="info" style="background:#5b3d94;color:#fff">اطلب معلومات</button><button data-dec="revise" style="background:#8a6a1f;color:#fff">اطلب تعديل</button><button data-dec="defer" style="background:#444;color:#fff">أجّل</button></div><div class="note" id="cxdecmsg">القرار بيتسجل على المهمة دي بالظبط في سجل المقر، وبيوصلك تأكيد على تيليجرام. مفيش تنفيذ حساس تلقائي.</div>` : ""}`;
+${dec ? `<textarea id="cxnote" placeholder="ملاحظة (اختياري)"></textarea><div class="acts">${opts.length ? opts.map((o, i) => `<button data-dec="${o.kind === "reject" ? "reject" : "approve"}" data-opt="${esc(o.label)}" style="background:${o.kind === "reject" ? "#c2334a" : o.kind === "approve" ? "#2bb07a" : "#2f6fb0"};color:#fff">${esc(o.label)}</button>`).join("") : `<button data-dec="approve" style="background:#2bb07a;color:#fff">موافق</button><button data-dec="reject" style="background:#c2334a;color:#fff">رفض</button>`}<button data-dec="defer" style="background:#444;color:#fff">أجّل</button></div><div class="note" id="cxdecmsg">اختيارك بيتسجل على القرار ده بالظبط، والقرار بيختفي من المركز بعد ما تقرر. مفيش تنفيذ حساس تلقائي.</div>` : ""}`;
   }
   function openTask(id) { const t = TASKS_ALL.find(x => String(x.id) === String(id)); if (!t) return; modalTask = t; $("cxmt").textContent = "مهمة #" + t.id; $("cxmb").innerHTML = taskHtml(t); modal.classList.add("on"); bindModal(); hiTask = t.id; }
   function bindModal() {
     $("cxmb").querySelectorAll("[data-dec]").forEach(b => b.onclick = async () => {
       if (!modalTask) return; const btns = $("cxmb").querySelectorAll("[data-dec]"); btns.forEach(x => x.disabled = true);
       try {
-        const r = await fetch(DECIDE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: G("HQK") || "", task_id: modalTask.id, decision: b.dataset.dec, note: ($("cxnote") || {}).value || "", by: "غرفة القيادة" }) });
+        const r = await fetch(DECIDE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: G("HQK") || "", task_id: modalTask.id, decision: b.dataset.dec, note: [b.dataset.opt ? "الخيار المختار: " + b.dataset.opt : "", ($("cxnote") || {}).value || ""].filter(Boolean).join(" — "), by: "غرفة القيادة" }) });
         const j = await r.json().catch(() => ({})); $("cxdecmsg").textContent = j.message || (r.ok ? "اتسجل." : "ما اتسجلش — جرّب تاني."); if (j.ok) setTimeout(load, 800);
       } catch (e) { $("cxdecmsg").textContent = "ما اتسجلش — مشكلة اتصال."; }
       btns.forEach(x => x.disabled = false);
@@ -276,7 +278,7 @@ ${waiting ? `<textarea id="cxnote" placeholder="ملاحظة (اختياري)"><
   function render(M) {
     const T = TASKS_ALL; const F = filtered(); const plan = evalPlan(M);
     const hr = riyadhHour(); const winOpen = hr >= WIN.from || hr < WIN.to;
-    const waiting = T.filter(t => t.status === "waiting"), proposed = T.filter(t => t.status === "proposed");
+    const waiting = T.filter(isDecision), proposed = [];
     const H = M && M.integration_health; const down = H ? (H.integrations || []).filter(i => i.status === "down").length : null;
     const RK = (M && M.risks) || []; const TG = M && M.december_target, S = M && M.signed_contracts;
     const nr = nextRun();
@@ -471,9 +473,9 @@ ${compact ? "" : `<div style="margin-top:8px">${hbars((TG.weekly_plan || []).map
   }
   function decisions(waiting, proposed, RK, compact) {
     const list = waiting.concat(proposed);
-    const body = `<div class="stat"><div><b>${waiting.length}</b>مستنية قرارك</div><div><b>${proposed.length}</b>توصيات</div><div><b>${RK.filter(r => r.level === "high").length}</b>مخاطر عالية</div></div>
-<div class="${compact ? "" : "scroll"}" style="margin-top:6px"><table><tr><th>القرار</th><th>القسم</th><th>الطالب</th><th>التوصية / السبب</th><th>الحالة</th></tr>${list.slice(0, compact ? 4 : 30).map(t => `<tr class="click" data-t="${t.id}"><td>#${t.id} ${esc(String(t.title).slice(0, 50))}</td><td style="font-size:11px">${esc(DNAME(DEPT(t.assignee)))}</td><td>${esc(NAME(t.assignee))}${t.source === "chatgpt" ? " ← ChatGPT" : ""}</td><td style="font-size:11px">${esc(String(t.report || t.details || "").split("\n")[0].slice(0, 110))}</td><td><span class="chip warn">${esc(ST[t.status])}</span></td></tr>`).join("") || `<tr><td colspan="5">مفيش حاجة مستنياك دلوقتي.</td></tr>`}</table></div>
-<div class="note">اضغط القرار ← موافق / رفض / اطلب معلومات / اطلب تعديل / أجّل. التكلفة والمخاطر والموعد بتظهر في تفاصيل المهمة لما الموظف يكتبها؛ مفيش تنفيذ حساس تلقائي.</div>`;
+    const body = `<div class="stat"><div><b>${waiting.length}</b>قرار مستنيك</div></div>
+<div class="${compact ? "" : "scroll"}" style="margin-top:6px"><table><tr><th>القرار</th><th>الطالب</th><th>المطلوب</th></tr>${list.slice(0, compact ? 4 : 30).map(t => `<tr class="click" data-t="${t.id}"><td>#${t.id} ${esc(String(t.title).slice(0, 50))}</td><td>${esc(NAME(t.assignee))}${t.source === "chatgpt" ? " ← ChatGPT" : ""}</td><td style="font-size:11px">${esc(String(t.report || t.details || "").split("\n")[0].slice(0, 110))}</td></tr>`).join("") || `<tr><td colspan="3">مفيش حاجة مستنياك دلوقتي.</td></tr>`}</table></div>
+<div class="note">اضغط القرار واختار من الخيارات. بعد ما تقرر بيختفي من هنا. التنبيهات والتقارير مش بتظهر في المركز.</div>`;
     return panel(compact ? "gold" : "s5 gold", "⚖️ مركز القرار والموافقات", "", body);
   }
   function health(M, compact) {
