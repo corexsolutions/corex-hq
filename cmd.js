@@ -203,19 +203,32 @@
   function openDetail(key) { const d = details[key]; if (!d) return; $("cxmt").textContent = d.t; $("cxmb").innerHTML = d.h; modal.classList.add("on"); bindModal(); }
   function defHtml(k) { const d = DEF[k]; if (!d) return ""; return `<table><tr><th>المؤشر</th><td>${esc(d[0])}</td></tr><tr><th>التعريف</th><td>${esc(d[1])}</td></tr><tr><th>المصدر</th><td>${esc(d[2])}</td></tr><tr><th>الفترة</th><td>${esc(d[3])}</td></tr><tr><th>آخر تحديث</th><td>${fmtT(lastM && lastM.as_of)}</td></tr><tr><th>المسؤول</th><td>${esc(d[4])}</td></tr><tr><th>طريقة الحساب</th><td>${esc(d[5])}</td></tr><tr><th>درجة الموثوقية</th><td><span class="chip ${REL[d[6]] || "fc"}">${esc(d[6])}</span></td></tr></table>`; }
   $("cxmc").onclick = () => modal.classList.remove("on"); modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("on"); };
+  function decUI(t) {
+    if (t.status !== "waiting") return "";
+    if (!t.needs_approval) return '<div class="note" style="margin-top:12px">🔔 تنبيه — مفيش قرار مطلوب منك هنا.</div>';
+    let o = null; try { o = JSON.parse(t.options || "null"); } catch (e) { o = null; }
+    const K = { approve: "background:#2bb07a;color:#fff", reject: "background:#c2334a;color:#fff", choice: "background:#2a6fb0;color:#fff" };
+    let btns = "";
+    if (Array.isArray(o) && o.length) {
+      btns = o.map(x => '<button data-dec="' + (x.kind === "reject" ? "reject" : "approve") + '" data-lbl="' + esc(x.label) + '" style="' + (K[x.kind] || K.choice) + '">' + esc(x.label) + '</button>').join("") + '<button data-dec="info" style="background:#5b3d94;color:#fff">اطلب معلومات</button><button data-dec="defer" style="background:#444;color:#fff">أجّل</button>';
+    } else {
+      btns = '<button data-dec="approve" style="background:#2bb07a;color:#fff">موافق</button><button data-dec="reject" style="background:#c2334a;color:#fff">رفض</button><button data-dec="info" style="background:#5b3d94;color:#fff">اطلب معلومات</button><button data-dec="revise" style="background:#8a6a1f;color:#fff">اطلب تعديل</button><button data-dec="defer" style="background:#444;color:#fff">أجّل</button>';
+    }
+    return '<textarea id="cxnote" placeholder="ملاحظة (اختياري)"></textarea><div class="acts">' + btns + '</div><div class="note" id="cxdecmsg">القرار بيتسجل على المهمة دي بالظبط في سجل المقر، وبيوصلك تأكيد على تيليجرام. مفيش تنفيذ حساس تلقائي.</div>';
+  }
   function taskHtml(t) {
-    const waiting = t.status === "waiting";
+    const waiting = t.status === "waiting" && !!t.needs_approval; const alertOnly = t.status === "waiting" && !t.needs_approval;
     return `<table><tr><th>رقم</th><td>#${t.id}</td></tr><tr><th>العنوان</th><td>${esc(t.title)}</td></tr><tr><th>القسم</th><td>${esc(DNAME(DEPT(t.assignee)) || "—")}</td></tr><tr><th>المسؤول</th><td>${esc(NAME(t.assignee))} (موظف افتراضي)</td></tr><tr><th>المصدر</th><td>${esc(SRC[t.source] || t.source || "—")}</td></tr><tr><th>الحالة / المرحلة</th><td>${esc(ST[t.status] || t.status)} · ${esc(stageOf(t).n)}</td></tr><tr><th>الإنشاء</th><td>${fmtT(t.createdAt)}</td></tr><tr><th>آخر تحديث</th><td>${fmtT(t.updatedAt)}</td></tr><tr><th>الموعد</th><td>${t.due ? esc(t.due) : "غير مسجّل"}</td></tr><tr><th>يحتاج موافقة</th><td>${t.needs_approval || waiting ? "نعم" : "لا"}${t.approval_note ? " — " + esc(t.approval_note) : ""}</td></tr></table>
 <h3 style="margin:12px 0 6px;font-size:15px">التفاصيل</h3><pre>${esc(t.details || "—")}</pre><h3 style="margin:12px 0 6px;font-size:15px">النتيجة والأدلة</h3><pre>${esc(t.report || "لسه مفيش نتيجة.")}</pre>
-${waiting ? `<textarea id="cxnote" placeholder="ملاحظة (اختياري)"></textarea><div class="acts"><button data-dec="approve" style="background:#2bb07a;color:#fff">موافق</button><button data-dec="reject" style="background:#c2334a;color:#fff">رفض</button><button data-dec="info" style="background:#5b3d94;color:#fff">اطلب معلومات</button><button data-dec="revise" style="background:#8a6a1f;color:#fff">اطلب تعديل</button><button data-dec="defer" style="background:#444;color:#fff">أجّل</button></div><div class="note" id="cxdecmsg">القرار بيتسجل على المهمة دي بالظبط في سجل المقر، وبيوصلك تأكيد على تيليجرام. مفيش تنفيذ حساس تلقائي.</div>` : ""}`;
+${decUI(t)}`;
   }
   function openTask(id) { const t = TASKS_ALL.find(x => String(x.id) === String(id)); if (!t) return; modalTask = t; $("cxmt").textContent = "مهمة #" + t.id; $("cxmb").innerHTML = taskHtml(t); modal.classList.add("on"); bindModal(); hiTask = t.id; }
   function bindModal() {
     $("cxmb").querySelectorAll("[data-dec]").forEach(b => b.onclick = async () => {
-      if (!modalTask) return; const btns = $("cxmb").querySelectorAll("[data-dec]"); btns.forEach(x => x.disabled = true);
+      if (!modalTask) return; const did = modalTask.id; const btns = $("cxmb").querySelectorAll("[data-dec]"); btns.forEach(x => x.disabled = true);
       try {
-        const r = await fetch(DECIDE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: G("HQK") || "", task_id: modalTask.id, decision: b.dataset.dec, note: ($("cxnote") || {}).value || "", by: "غرفة القيادة" }) });
-        const j = await r.json().catch(() => ({})); $("cxdecmsg").textContent = j.message || (r.ok ? "اتسجل." : "ما اتسجلش — جرّب تاني."); if (j.ok) setTimeout(load, 800);
+        const r = await fetch(DECIDE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: G("HQK") || "", task_id: modalTask.id, decision: b.dataset.dec, note: ((b.dataset.lbl ? b.dataset.lbl + " — " : "") + (($("cxnote") || {}).value || "")).replace(/ — $/, ""), by: "غرفة القيادة" }) });
+        const j = await r.json().catch(() => ({})); $("cxdecmsg").textContent = j.message || (r.ok ? "اتسجل." : "ما اتسجلش — جرّب تاني."); if (j.ok) { modal.classList.remove("on"); modalTask = null; setTimeout(async () => { try { await load(); } catch (e) {} const nx = (TASKS_ALL || []).find(x => x.status === "waiting" && x.needs_approval && String(x.id) !== String(did)); if (nx) openTask(nx.id); }, 900); }
       } catch (e) { $("cxdecmsg").textContent = "ما اتسجلش — مشكلة اتصال."; }
       btns.forEach(x => x.disabled = false);
     });
