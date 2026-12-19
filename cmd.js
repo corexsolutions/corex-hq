@@ -217,7 +217,7 @@ ${dec ? `<textarea id="cxnote" placeholder="ملاحظة (اختياري)"></tex
       if (!modalTask) return; const btns = $("cxmb").querySelectorAll("[data-dec]"); btns.forEach(x => x.disabled = true);
       try {
         const r = await fetch(DECIDE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: G("HQK") || "", task_id: modalTask.id, decision: b.dataset.dec, note: [b.dataset.opt ? "الخيار المختار: " + b.dataset.opt : "", ($("cxnote") || {}).value || ""].filter(Boolean).join(" — "), by: "غرفة القيادة" }) });
-        const j = await r.json().catch(() => ({})); $("cxdecmsg").textContent = j.message || (r.ok ? "اتسجل." : "ما اتسجلش — جرّب تاني."); if (j.ok) setTimeout(load, 800);
+        const j = await r.json().catch(() => ({})); $("cxdecmsg").textContent = j.message || (r.ok ? "اتسجل." : "ما اتسجلش — جرّب تاني."); if (j.ok) { setTimeout(() => { modal.classList.remove("on"); modalTask = null; load(); }, 900); return; }
       } catch (e) { $("cxdecmsg").textContent = "ما اتسجلش — مشكلة اتصال."; }
       btns.forEach(x => x.disabled = false);
     });
